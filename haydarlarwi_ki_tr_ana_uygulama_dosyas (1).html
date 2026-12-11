@@ -1,0 +1,2739 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HaydarlarWİKİ.TR — Oyun Rehberi & Görsel Craft Kütüphanesi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        gamer: {
+                            bg: '#080b11',
+                            surface: '#111622',
+                            card: '#151c2c',
+                            cardHover: '#1b2438',
+                            border: '#242f47',
+                            accent: '#6366f1',
+                            accentHover: '#4f46e5'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #080b11;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.08) 0%, transparent 35%),
+                radial-gradient(circle at 85% 25%, rgba(16, 185, 129, 0.06) 0%, transparent 35%);
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #080b11;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #242f47;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374669;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Gizli Dosya Seçiciler -->
+    <input type="file" id="brandLogoInput" accept="image/*" class="hidden" onchange="handleBrandLogoUpload(event)">
+    <input type="file" id="gameCoverInput" accept="image/*" class="hidden" onchange="handleGameCoverUpload(event)">
+    <input type="file" id="importJsonInput" accept="application/json,.json" class="hidden" onchange="handleImportBackupJson(event)">
+
+    <!-- Üst Navigasyon -->
+    <header class="sticky top-0 z-30 bg-[#080b11]/90 backdrop-blur-xl border-b border-gamer-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+
+                <!-- Sol: Logo -->
+                <div class="flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3 cursor-pointer group" onclick="resetAllFilters()">
+                        <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-indigo-600 p-[1.5px] shadow-lg shadow-amber-500/20 group-hover:scale-105 transition overflow-hidden shrink-0">
+                            <div id="headerBrandLogoFrame" class="w-full h-full bg-[#0b101b] rounded-[14px] flex items-center justify-center p-0.5 overflow-hidden"></div>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-black tracking-tight text-white flex items-center gap-2">
+                                <span id="headerInlineLogoFrame" class="w-7 h-7 rounded-full bg-[#0b101b] border border-amber-400/70 p-0.5 flex items-center justify-center shadow-md shadow-amber-500/20 shrink-0 overflow-hidden"></span>
+                                <span>HaydarlarWİKİ</span><span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-gradient-to-r from-indigo-500/20 to-emerald-500/20 text-indigo-300 border border-indigo-500/30">.TR</span>
+                                <button
+                                    type="button"
+                                    onclick="triggerBrandLogoUpload(event)"
+                                    title="Cihazından kendi Haydarlar FC logonu yükle"
+                                    class="ml-0.5 px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/30 text-[10px] font-bold flex items-center gap-1 transition"
+                                >
+                                    <i class="fa-solid fa-image"></i>
+                                    <span class="hidden sm:inline">Logo Yükle</span>
+                                </button>
+                            </h1>
+                            <p class="text-xs text-slate-400">Görsel Oyun Rehberi & Craft Ansiklopedisi</p>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="openAddModal()" class="lg:hidden px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-lg shadow-indigo-600/25">
+                        <i class="fa-solid fa-plus"></i> Tarif Ekle
+                    </button>
+                </div>
+
+                <!-- Sağ: Arama + Filtreler + Yedekleme -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="relative flex-1 sm:w-64 min-w-[180px]">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Eşya, malzeme veya taktik ara..."
+                            class="w-full pl-9 pr-8 py-2 bg-gamer-card border border-gamer-border rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+                        >
+                        <button id="clearSearchBtn" type="button" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
+
+                    <button id="favFilterBtn" type="button" onclick="toggleFavoritesFilter()" class="px-3 py-2 rounded-xl bg-gamer-card border border-gamer-border hover:border-amber-500/50 text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition" title="Favori Tarifler">
+                        <i class="fa-solid fa-star text-amber-400"></i>
+                        <span class="hidden sm:inline">Favoriler</span>
+                        <span id="favCountBadge" class="px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px]">0</span>
+                    </button>
+
+                    <button id="craftedFilterBtn" type="button" onclick="toggleCraftedFilter()" class="px-3 py-2 rounded-xl bg-gamer-card border border-gamer-border hover:border-emerald-500/50 text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition" title="Ürettiklerimi Filtrele">
+                        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                        <span class="hidden sm:inline">Üretilen</span>
+                        <span id="craftedProgressBadge" class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">0/0</span>
+                    </button>
+
+                    <button type="button" onclick="exportBackupJson()" class="px-2.5 py-2 rounded-xl bg-gamer-card border border-gamer-border hover:border-indigo-400/60 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition" title="Tarifleri ve ilerlemeyi JSON olarak indir">
+                        <i class="fa-solid fa-file-export text-indigo-400"></i>
+                        <span class="hidden xl:inline">Dışa Aktar</span>
+                    </button>
+
+                    <button type="button" onclick="triggerImportBackupJson()" class="px-2.5 py-2 rounded-xl bg-gamer-card border border-gamer-border hover:border-emerald-400/60 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition" title="JSON dosyasından geri yükle">
+                        <i class="fa-solid fa-file-import text-emerald-400"></i>
+                        <span class="hidden xl:inline">İçe Aktar</span>
+                    </button>
+
+                    <button type="button" onclick="openAddModal()" class="hidden lg:flex px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold items-center gap-2 transition shadow-lg shadow-indigo-600/25">
+                        <i class="fa-solid fa-plus"></i> Yeni Tarif Ekle
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana İçerik -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-7">
+
+        <!-- 1. Oyun Seçici Kartları -->
+        <section>
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad text-indigo-400"></i> Oyun Seç (Görsel Kütüphane)
+                </h2>
+                <span class="text-[11px] text-slate-500 hidden sm:inline">Kartlara tıklayarak ilgili oyunun tariflerini filtrele</span>
+            </div>
+
+            <div id="gameCardsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+            <div class="mt-3.5 bg-gamer-surface/90 border border-gamer-border rounded-2xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="gameNameFilterBar" role="group" aria-label="Oyun adı filtresi"></div>
+                <button
+                    type="button"
+                    onclick="openAddModalForActiveGame()"
+                    class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/35 text-xs font-bold flex items-center justify-center gap-1.5 transition shrink-0"
+                >
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span id="addForGameBtnText">Bu Oyuna Tarif Ekle</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. Kategori & Seviye Filtresi -->
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gamer-surface/80 border border-gamer-border rounded-2xl p-3">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="categoryPillsContainer"></div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-2.5 text-xs text-slate-400 px-1">
+                <select id="rarityFilterSelect" onchange="selectRarity(this.value)" aria-label="Seviye filtresi" class="px-2.5 py-1.5 rounded-xl bg-gamer-card border border-gamer-border text-xs font-semibold text-slate-200 focus:outline-none focus:border-indigo-500">
+                    <option value="Tümü">Tüm Seviyeler</option>
+                    <option value="Başlangıç">Başlangıç</option>
+                    <option value="Orta Seviye">Orta Seviye</option>
+                    <option value="Gelişmiş">Gelişmiş</option>
+                    <option value="Efsanevi">Efsanevi</option>
+                </select>
+                <span id="resultCountText" class="font-medium whitespace-nowrap">0 tarif gösteriliyor</span>
+                <button id="resetFiltersMiniBtn" type="button" onclick="resetAllFilters()" class="hidden text-indigo-400 hover:text-indigo-300 font-semibold underline">
+                    Sıfırla
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. Tarif Kartları -->
+        <section>
+            <div id="guidesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+            <div id="emptyState" class="hidden flex-col items-center justify-center py-16 text-center bg-gamer-card/60 border border-gamer-border rounded-2xl p-6">
+                <div class="w-16 h-16 rounded-2xl bg-slate-800/90 border border-slate-700 flex items-center justify-center mb-4 text-slate-400 text-2xl">
+                    <i class="fa-solid fa-compass"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-1">Aradığın eşya veya tarif bulunamadı</h3>
+                <p class="text-sm text-slate-400 max-w-md mb-5">Farklı bir anahtar kelime deneyebilir, filtreleri sıfırlayabilir veya kendi özel tarifini ekleyebilirsin.</p>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button type="button" onclick="resetAllFilters()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+                        Tüm Filtreleri Sıfırla
+                    </button>
+                    <button type="button" onclick="openAddModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+                        + Yeni Tarif Ekle
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="border-t border-gamer-border py-5 mt-12 text-center text-xs text-slate-500">
+        <p><strong class="text-slate-300">HaydarlarWİKİ.TR</strong> • Favorilerin, ürettiğin eşyalar ve özel eklediğin oyunlar tarayıcında güvenle saklanır.</p>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toastMessage" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-[#151c2c] border border-indigo-500/40 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs font-semibold">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+            <span id="toastText">İşlem başarılı!</span>
+        </div>
+    </div>
+
+    <!-- Detay Modalı -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="bg-[#111622] border border-gamer-border rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div id="modalBannerStrip" class="h-28 relative overflow-hidden border-b border-gamer-border">
+                <div id="modalBannerSvg" class="absolute inset-0 w-full h-full opacity-95"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-[#111622] via-[#111622]/40 to-transparent"></div>
+                <div class="absolute top-3.5 right-4 flex items-center gap-2 z-10">
+                    <button id="modalCraftToggleBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition backdrop-blur-md border">
+                        <i class="fa-solid fa-check"></i> <span>Craft Edildi</span>
+                    </button>
+                    <button id="modalFavBtn" type="button" class="p-2 rounded-xl bg-black/50 hover:bg-black/70 text-slate-200 backdrop-blur-md border border-white/10 transition" title="Favorilere Ekle/Çıkar">
+                        <i class="fa-regular fa-star"></i>
+                    </button>
+                    <button type="button" onclick="closeDetailModal()" class="p-2 rounded-xl bg-black/50 hover:bg-black/70 text-slate-200 hover:text-white backdrop-blur-md border border-white/10 transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="px-6 -mt-8 relative z-10 flex items-end gap-4 mb-5">
+                <div id="modalItemIconFrame" class="w-16 h-16 rounded-2xl bg-[#161e30] border-2 border-indigo-500/40 shadow-xl flex items-center justify-center p-2.5 shrink-0"></div>
+                <div class="pb-0.5">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span id="modalGameBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-200 border border-slate-700">Oyun</span>
+                        <span id="modalCategoryBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300">Kategori</span>
+                        <span id="modalRarityBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-md">Seviye</span>
+                    </div>
+                    <h2 id="modalTitle" class="text-xl sm:text-2xl font-extrabold text-white">Eşya Adı</h2>
+                </div>
+            </div>
+
+            <div class="px-6 pb-6 space-y-6">
+                <p id="modalDescription" class="text-sm text-slate-300 leading-relaxed"></p>
+
+                <div class="bg-[#0b0f18] border border-gamer-border rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-indigo-400"></i> Malzeme Kontrol Listesi
+                        </h4>
+                        <span id="modalChecklistCounter" class="text-[11px] font-semibold text-slate-400">0 / 0 toplandı</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mb-3">Oyunda topladığın malzemelerin üzerine tıklayarak işaretleyebilirsin:</p>
+                    <div id="modalMaterialsChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-hammer text-emerald-400"></i> Adım Adım Üretim & Uygulama
+                    </h4>
+                    <ol id="modalSteps" class="space-y-2.5 text-sm text-slate-200"></ol>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 shrink-0 mt-0.5">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <div>
+                        <h5 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-1">Usta İpucu</h5>
+                        <p id="modalTip" class="text-xs sm:text-sm text-amber-100/90 leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <div id="modalCustomDeleteWrapper" class="hidden pt-3 border-t border-gamer-border flex justify-end">
+                    <button id="modalDeleteBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-bold flex items-center gap-2 transition">
+                        <i class="fa-solid fa-trash"></i> Bu Özel Tarifi Sil
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Yeni Tarif Ekle Modalı -->
+    <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="bg-[#111622] border border-gamer-border rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="p-5 border-b border-gamer-border flex items-center justify-between sticky top-0 bg-[#111622] z-10">
+                <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-indigo-400"></i> HaydarlarWİKİ.TR'ye Yeni Tarif Ekle
+                </h2>
+                <button type="button" onclick="closeAddModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="addGuideForm" onsubmit="handleAddGuide(event)" class="p-5 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">Oyun Adı *</label>
+                        <input type="text" id="newGame" list="gamesDatalist" required placeholder="Örn: Sons of the Forest" class="w-full px-3.5 py-2.5 bg-gamer-bg border border-gamer-border rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <datalist id="gamesDatalist"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">Kategori *</label>
+                        <select id="newCategory" required class="w-full px-3.5 py-2.5 bg-gamer-bg border border-gamer-border rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+                            <option value="Alet & Silah">Alet & Silah</option>
+                            <option value="Hayatta Kalma">Hayatta Kalma</option>
+                            <option value="Yapı & Üretim">Yapı & Üretim</option>
+                            <option value="İpuçları">İpuçları</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">Eşya / Rehber Başlığı *</label>
+                        <input type="text" id="newTitle" required placeholder="Örn: Ateşli Ok" class="w-full px-3.5 py-2.5 bg-gamer-bg border border-gamer-border rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">Seviye / Nadirlik *</label>
+                        <select id="newRarity" required class="w-full px-3.5 py-2.5 bg-gamer-bg border border-gamer-border rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+                            <option value="Başlangıç">Başlangıç</option>
+                            <option value="Orta Seviye">Orta Seviye</option>
+                            <option value="Gelişmiş">Gelişmiş</option>
+                            <option value="Efsanevi">Efsanevi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Eşya İkonu Seç</label>
+                    <div id="iconPickerGrid" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>
+                    <input type="hidden" id="newIconKey" value="axe">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Kapak Tema Rengi</label>
+                    <div id="themePickerGrid" class="flex flex-wrap gap-2"></div>
+                    <input type="hidden" id="newThemeKey" value="emerald">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Kısa Açıklama *</label>
+                    <input type="text" id="newDescription" required placeholder="Bu eşya veya taktik oyunda ne işe yarar?" class="w-full px-3.5 py-2.5 bg-gamer-bg border border-gamer-border rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Gerekli Malzemeler (Virgülle ayır) *</label>
+                    <input type="text" id="newMaterials" required placeholder="Örn: 4x Ok, 1x Votka Şişesi, 1x Kumaş Parçası" class="w-full px-3.5 py-2.5 bg-gamer-bg border border-gamer-border rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Adım Adım Yapılış (Her satıra bir adım) *</label>
+                    <textarea id="newSteps" rows="3" required placeholder="Envanteri aç ve malzemeleri ortadaki alana koy.&#10;Dişli çark simgesine tıklayarak birleştir." class="w-full px-3.5 py-2.5 bg-gamer-bg border border-gamer-border rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Usta İpucu</label>
+                    <input type="text" id="newTip" placeholder="Oyuncuların işine yarayacak ekstra bir tüyo..." class="w-full px-3.5 py-2.5 bg-gamer-bg border border-gamer-border rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
+                        İptal
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition shadow-lg shadow-indigo-600/25">
+                        Tarifi Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEYS = {
+            CUSTOM_GUIDES: 'haydarlarwiki_tr_custom_guides_v1',
+            FAVORITES: 'haydarlarwiki_tr_favorites_v1',
+            CRAFTED: 'haydarlarwiki_tr_crafted_v1',
+            CHECKLIST: 'haydarlarwiki_tr_checklist_v1',
+            GAME_THEMES: 'haydarlarwiki_tr_game_themes_v1',
+            BRAND_LOGO: 'haydarlarwiki_tr_brand_logo_v1',
+            GAME_IMAGES: 'haydarlarwiki_tr_game_images_v1'
+        };
+
+        const RARITY_STYLES = {
+            'Başlangıç': 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
+            'Orta Seviye': 'bg-sky-500/15 text-sky-300 border border-sky-500/30',
+            'Gelişmiş': 'bg-purple-500/15 text-purple-300 border border-purple-500/30',
+            'Efsanevi': 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+        };
+
+        const BRAND_LOGO_URL = 'https://i.ibb.co/Xr9x0GNQ/Chat-GPT-G-rseli-11-Ara-2026-18-40-29.png';
+        const DIRECT_GAME_IMAGE_URLS = {
+            'Sons of the Forest': 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1326470/header.jpg',
+            'Rust': 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/252490/header.jpg'
+        };
+
+        const CUSTOM_THEMES = {
+            emerald: { label: 'Zümrüt Yeşili', accent: '#10b981', gradStart: '#064e3b', gradEnd: '#090d16', badgeBg: 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/30', borderActive: 'border-emerald-400 shadow-emerald-500/25' },
+            crimson: { label: 'Kızıl Orman', accent: '#ef4444', gradStart: '#450a0a', gradEnd: '#090d16', badgeBg: 'bg-rose-500/25 text-rose-200 border border-rose-400/30', borderActive: 'border-rose-400 shadow-rose-500/25' },
+            amber: { label: 'Paslı Turuncu', accent: '#f97316', gradStart: '#431407', gradEnd: '#090d16', badgeBg: 'bg-orange-500/25 text-orange-200 border border-orange-400/30', borderActive: 'border-orange-400 shadow-orange-500/25' },
+            indigo: { label: 'Gece İndigosu', accent: '#6366f1', gradStart: '#1e1b4b', gradEnd: '#090d16', badgeBg: 'bg-indigo-500/25 text-indigo-200 border border-indigo-400/30', borderActive: 'border-indigo-400 shadow-indigo-500/25' },
+            cyan: { label: 'Buz Mavisi', accent: '#06b6d4', gradStart: '#083344', gradEnd: '#090d16', badgeBg: 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/30', borderActive: 'border-cyan-400 shadow-cyan-500/25' }
+        };
+
+        const ITEM_SVGS = {
+            axe: { label: 'Balta', svg: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none"><path d="M16 48L46 18" stroke="#d97706" stroke-width="6" stroke-linecap="round"/><path d="M36 12C45 11 53 17 55 26C48 25 42 22 36 12Z" fill="#94a3b8" stroke="#e2e8f0" stroke-width="2" stroke-linejoin="round"/><circle cx="46" cy="18" r="2.5" fill="#1e293b"/></svg>` },
+            pickaxe: { label: 'Kazma', svg: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none"><path d="M15 49L44 20" stroke="#b45309" stroke-width="5.5" stroke-linecap="round"/><path d="M22 14C34 11 47 16 53 28C45 25 36 23 22 14Z" fill="#38bdf8" stroke="#bae6fd" stroke-width="2" stroke-linejoin="round"/></svg>` },
+            torch: { label: 'Meşale', svg: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none"><path d="M24 52L35 28" stroke="#92400e" stroke-width="6" stroke-linecap="round"/><path d="M36 10C43 16 45 23 39 28C33 28 30 22 36 10Z" fill="#fb923c"/><path d="M36 15C39 18 40 22 37 25C34 25 33 21 36 15Z" fill="#fde047"/></svg>` },
+            bow: { label: 'Yay', svg: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none"><path d="M18 14C38 22 38 42 18 50" stroke="#d97706" stroke-width="4.5" stroke-linecap="round"/><line x1="18" y1="14" x2="18" y2="50" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="3 2"/><line x1="14" y1="32" x2="50" y2="32" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/><polygon points="52,32 45,28 45,36" fill="#38bdf8"/></svg>` },
+            armor: { label: 'Zırh', svg: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none"><path d="M20 14L27 18H37L44 14L52 22L47 30L43 27V50H21V27L17 30L12 22L20 14Z" fill="#64748b" stroke="#cbd5e1" stroke-width="2.2" stroke-linejoin="round"/><path d="M32 18V50" stroke="#334155" stroke-width="2"/></svg>` },
+            potion: { label: 'İksir', svg: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none"><rect x="27" y="10" width="10" height="7" rx="2" fill="#cbd5e1"/><path d="M27 17H37L47 36C49 41 45 48 39 48H25C19 48 15 41 17 36L27 17Z" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/><path d="M20 35H44C45 39 42 45 38 45H26C22 45 19 39 20 35Z" fill="#ec4899"/></svg>` },
+            sword: { label: 'Kılıç', svg: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none"><path d="M48 12L25 35L29 39L52 16V12H48Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.8"/><path d="M20 34L30 44" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/><path d="M23 41L14 50" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/></svg>` },
+            table: { label: 'Tezgah', svg: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none"><rect x="12" y="14" width="40" height="36" rx="6" fill="#92400e" stroke="#d97706" stroke-width="2.5"/><line x1="12" y1="27" x2="52" y2="27" stroke="#451a03" stroke-width="2"/><line x1="12" y1="39" x2="52" y2="39" stroke="#451a03" stroke-width="2"/><line x1="25" y1="14" x2="25" y2="50" stroke="#451a03" stroke-width="2"/><line x1="39" y1="14" x2="39" y2="50" stroke="#451a03" stroke-width="2"/></svg>` },
+            gear: { label: 'Mekanik', svg: `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none"><circle cx="32" cy="32" r="12" fill="#334155" stroke="#a855f7" stroke-width="4"/><circle cx="32" cy="32" r="5" fill="#0f172a"/><path d="M32 10V16M32 48V54M10 32H16M48 32H54M16.5 16.5L20.8 20.8M43.2 43.2L47.5 47.5M47.5 16.5L43.2 20.8M20.8 43.2L16.5 47.5" stroke="#c084fc" stroke-width="4" stroke-linecap="round"/></svg>` }
+        };
+
+        const DEFAULT_GUIDES = [
+            {
+                id: 'sotf-1',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Başlangıç',
+                iconKey: 'axe',
+                title: 'Üretilmiş Yay (Crafted Bow)',
+                description: 'Avlanmak ve düşmanlara sessizce uzaktan hasar vermek için erken oyunda üretilebilen temel yay.',
+                materials: ['2x Sopa (Stick)', '1x İp (Rope)', '1x Koli Bandı (Duct Tape)'],
+                steps: [
+                    'Yerden veya çalılardan 2 adet Sopa topla; kamp ve çantalardan 1 İp ile 1 Koli Bandı bul.',
+                    'I tuşuyla envanterini açıp malzemeleri üretim matına yerleştir.',
+                    'Dişli çark (craft) simgesine tıklayarak yayı birleştir.'
+                ],
+                tip: 'Kafadan vuruşlarla çoğu düşmanı tek okta saf dışı bırakabilirsin.'
+            },
+            {
+                id: 'sotf-2',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Başlangıç',
+                iconKey: 'axe',
+                title: 'Üretilmiş Sopa (Crafted Club)',
+                description: 'Sopa, kafatası ve bağlayıcı malzeme ile yapılan, erken oyunda güvenilir yakın dövüş hasarı veren el yapımı sopa.',
+                materials: ['1x Sopa (Stick)', '1x Kafatası (Skull)', '1x İp (Rope)'],
+                steps: [
+                    'İskelet veya kamp alanlarından 1 Kafatası, yerden 1 Sopa ve 1 İp topla.',
+                    'Envanterini (I) açıp malzemeleri üretim matına koy.',
+                    'Dişli çark simgesine tıklayarak sopayı üret.'
+                ],
+                tip: 'Düşmanın saldırısı bittikten sonra kısa kombolarla vurup geri çekilmek dayanıklılığını korur.'
+            },
+            {
+                id: 'sotf-3',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Başlangıç',
+                iconKey: 'sword',
+                title: 'Üretilmiş Mızrak (Crafted Spear)',
+                description: 'Sığ sularda balık avlamak ve düşmanları fırlatarak veya dürterek uzak mesafeden vurmak için ideal silah.',
+                materials: ['2x Sopa (Stick)', '1x Koli Bandı (Duct Tape)', '1x Av Bıçağı (Utility Knife)'],
+                steps: [
+                    '2 adet Sopa, 1 Koli Bandı ve Av Bıçağını envanterdeki üretim matına yerleştir.',
+                    'Dişli çark simgesine tıklayarak mızrağı üret (bıçak geri çantana döner).',
+                    'Sol tıkla yakın saldırı, sağ tık ile fırlatma yapabilirsin.'
+                ],
+                tip: 'Dere ve göl kenarlarındaki balıkları mızrakla avlayıp kamp ateşinde pişirebilirsin.'
+            },
+            {
+                id: 'sotf-4',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Orta Seviye',
+                iconKey: 'torch',
+                title: 'Molotof (Molotov)',
+                description: 'Kalabalık düşman gruplarını ateşe verip alan hasarı ve yanma etkisi sağlayan yakıcı fırlatma silahı.',
+                materials: ['1x Votka / İçki Şişesi (Vodka Bottle)', '1x Kumaş Parçası (Cloth)'],
+                steps: [
+                    'Kamplardan ve kutulardan 1 İçki/Votka Şişesi ile 1 Kumaş Parçası topla.',
+                    'Envanteri (I) açıp iki malzemeyi üretim matında birleştir.',
+                    'Fırlatmadan önce çakmakla tutuşturup düşmanların üzerine at.'
+                ],
+                tip: 'Dar geçitlerde toplanan kalabalık gruplara atıldığında büyük hasar verir.'
+            },
+            {
+                id: 'sotf-5',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Gelişmiş',
+                iconKey: 'gear',
+                title: 'Yapışkan Bomba (Sticky Bomb)',
+                description: 'Hedefe veya yüzeye yapışan, kaçması zor yüksek hasarlı patlayıcı cihaz.',
+                materials: ['1x C4 Tuğlası (C4 Brick)', '1x Devre Kartı (Circuit Board)', '1x Kablo (Wire)', '1x Koli Bandı (Duct Tape)', '1x Saat (Watch)', '5x Madeni Para (Coins)'],
+                steps: [
+                    'Sığınak ve askeri alanlardan patlayıcı ve elektronik bileşenleri topla.',
+                    'Envanterdeki (I) üretim matına tüm parçaları yerleştirip dişli çarkla birleştir.',
+                    'Hedefe veya geçeceği noktaya fırlatıp patlama mesafesinden uzaklaş.'
+                ],
+                tip: 'Ağır mutantların üzerine yapıştırmak patlama hasarının boşa gitmesini önler.'
+            },
+            {
+                id: 'sotf-6',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Başlangıç',
+                iconKey: 'bow',
+                title: 'Taş Ok (Stone Arrow)',
+                description: 'Orman ve kıyıdan toplanan malzemelerle üretilen temel ok mühimmatı.',
+                materials: ['2x Sopa (Stick)', '2x Tüy (Feather)', '4x Küçük Taş (Small Rock)'],
+                steps: [
+                    'Yerden sopa ve küçük taş topla; kuşlardan veya sahildeki yuvalardan tüy al.',
+                    'Envanterini (I) açıp sopa, tüy ve küçük taşları üretim matına koy.',
+                    'Dişli çark simgesine tıklayarak taş okları üret.'
+                ],
+                tip: 'Kıyı boyunca yürüyüp taş ve kuş yuvası toplamak hızlı ok stoku yapmanı sağlar.'
+            },
+            {
+                id: 'sotf-7',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Orta Seviye',
+                iconKey: 'bow',
+                title: 'Yanan Ok (Fire Arrow)',
+                description: 'Hedefi tutuşturarak ek yanma hasarı veren alevli ok türü.',
+                materials: ['4x Ok (Stone Arrow / 3D Printed Arrow)', '1x Votka / İçki Şişesi', '1x Kumaş Parçası (Cloth)'],
+                steps: [
+                    'Envanteri (I) açıp okları, şişeyi ve kumaş parçasını üretim matına yerleştir.',
+                    'Dişli çark simgesine tıklayarak yanan okları üret.',
+                    'Yay elindeyken R tuşuyla yanan ok tipini seçip ateşle.'
+                ],
+                tip: 'Karanlık alanlarda ve mutantlara karşı yanma etkisi ekstra hasar kazandırır.'
+            },
+            {
+                id: 'sotf-8',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Orta Seviye',
+                iconKey: 'bow',
+                title: 'Zehirli Ok (Poison Arrow)',
+                description: 'Zehirli bitkilerle güçlendirilerek zamanla hasar veren zehirli ok mühimmatı.',
+                materials: ['4x Ok (Stone Arrow / 3D Printed Arrow)', 'Zehirli Meyve / Mantar (Twinberries / Snowberries / Fly Amanita)'],
+                steps: [
+                    'Doğadan zehirli meyve veya mantar (ör. Twinberries, Snowberries veya Fly Amanita) topla.',
+                    'Envanterde (I) oklarla zehirli bitkiyi üretim matında birleştir.',
+                    'R tuşuyla zehirli okları seçerek düşmanları uzaktan zehirle.'
+                ],
+                tip: 'Canı yüksek hedeflere zehirli ok saplayıp siper almak güvenli bir yıpratma taktiğidir.'
+            },
+            {
+                id: 'sotf-9',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Gelişmiş',
+                iconKey: 'bow',
+                title: 'Şoklu Ok (Shock Arrow)',
+                description: 'İsabet ettiği hedefe elektrik şoku verip sersemletme ve hasar sağlayan ok türü.',
+                materials: ['4x Ok (Stone Arrow / 3D Printed Arrow)', '2x Pil (Batteries)', '1x Kablo (Wire)', '1x Devre Kartı (Circuit Board)'],
+                steps: [
+                    'Pil, kablo ve devre kartı parçalarını envanterdeki üretim matına koy.',
+                    'Oklarla birlikte birleştirerek Şoklu Ok üret.',
+                    'Yayla R tuşuna basıp şoklu okları kuşanarak saldır.'
+                ],
+                tip: 'Üzerine koşan hızlı düşmanları durdurmak ve nefes almak için çok kullanışlıdır.'
+            },
+            {
+                id: 'sotf-10',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Efsanevi',
+                iconKey: 'bow',
+                title: 'Patlayıcı Ok (Explosive Arrow)',
+                description: 'İsabet noktasında patlayarak yüksek alan hasarı veren en güçlü ok mühimmatlarından biri.',
+                materials: ['4x Ok (Stone Arrow / 3D Printed Arrow)', '1x C4 Tuğlası (C4 Brick)', '2x Pil (Batteries)', '1x Kablo (Wire)', '1x Devre Kartı (Circuit Board)'],
+                steps: [
+                    'C4 tuğlası, pil, kablo, devre kartı ve okları üretim matında birleştir.',
+                    'Dişli çark simgesine tıklayarak patlayıcı okları hazırla.',
+                    'Yayda R tuşuna basıp patlayıcı okları seç ve güvenli mesafeden at.'
+                ],
+                tip: 'Patlama yarıçapından etkilenmemek için çok yakın mesafeden ateşleme yapma.'
+            },
+            {
+                id: 'sotf-11',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Orta Seviye',
+                iconKey: 'armor',
+                title: 'Kemik Zırh (Bone Armor)',
+                description: 'Yakılan düşmanlardan çıkan kemiklerle üretilen, sağlam fiziksel koruma sunan zırh parçası.',
+                materials: ['4x Kemik (Bone)', '1x İp (Rope)', '1x Koli Bandı (Duct Tape)'],
+                steps: [
+                    'Düşman cesetlerini ateşte yakarak Kemik topla.',
+                    'Envanterde (I) 4 Kemik, 1 İp ve 1 Koli Bandını üretim matına koy.',
+                    'Dişli çark simgesine tıklayarak zırh parçasını üret ve giy.'
+                ],
+                tip: 'Tam set için birden fazla parça üretip envanterde veya kemik rafında stoklayabilirsin.'
+            },
+            {
+                id: 'sotf-12',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Başlangıç',
+                iconKey: 'armor',
+                title: 'Deri Zırh (Hide Armor)',
+                description: 'Avlanan hayvan postlarıyla yapılan, erken ve orta oyunda dengeli koruma sağlayan zırh.',
+                materials: ['2x Hayvan Postu (Hide)', '1x Kumaş Parçası (Cloth)'],
+                steps: [
+                    'Geyik vb. hayvanları avlayıp postlarını topla ve kumaş parçası bul.',
+                    'Envanteri açıp 2 Hayvan Postu ile 1 Kumaş Parçasını birleştir.',
+                    'Üretilen zırhı karakterine kuşan.'
+                ],
+                tip: 'Soğuk havalarda avcılık ve keşif yaparken ekstra dayanıklılık sağlar.'
+            },
+            {
+                id: 'sotf-13',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Başlangıç',
+                iconKey: 'armor',
+                title: 'Yaprak Zırh (Leaf Armor)',
+                description: 'Çalılardan toplanan yaprak ve kumaşla yapılan en hızlı erken oyun zırhı.',
+                materials: ['10x Yaprak (Leaves)', '1x Kumaş Parçası (Cloth)'],
+                steps: [
+                    'Çalılardan 10 adet Yaprak ve kamplardan 1 Kumaş Parçası topla.',
+                    'Envanterdeki (I) üretim matına yerleştirip dişli çarkla üret.',
+                    'İlk günlerde hasarı azaltmak için üzerine giy.'
+                ],
+                tip: 'Malzemesi çok kolay bulunduğu için ilk gece öncesi hızlıca giyilebilir.'
+            },
+            {
+                id: 'sotf-14',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Efsanevi',
+                iconKey: 'armor',
+                title: 'Teknoloji Zırhı (Tech Armor)',
+                description: '3D yazıcıdan çıkan Tech Mesh ve elektronik parçalarla üretilen yüksek seviyeli zırh.',
+                materials: ['1x Tech Mesh (3D Yazıcı)', '1x Devre Kartı (Circuit Board)', '1x Kablo (Wire)', '1x Pil (Batteries)', '1x Koli Bandı (Duct Tape)'],
+                steps: [
+                    '3D yazıcıda reçine kullanarak Tech Mesh üret ve elektronik malzemeleri topla.',
+                    'Envanterde (I) tüm parçaları üretim matına yerleştir.',
+                    'Dişli çark simgesine tıklayarak Teknoloji Zırhı parçasını üret.'
+                ],
+                tip: 'Sığınak baskınlarından önce stoklamak zorlu çatışmalarda büyük avantaj sağlar.'
+            },
+            {
+                id: 'sotf-15',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Başlangıç',
+                iconKey: 'torch',
+                title: 'Meşale (Torch)',
+                description: 'Karanlık mağaralarda görüş sağlayan ve yakıldığında yakın dövüşte ateş etkisi veren ışık kaynağı.',
+                materials: ['1x Sopa (Stick)', '1x Kumaş Parçası (Cloth)'],
+                steps: [
+                    'Envanterini (I) açıp 1 Sopa ile 1 Kumaş Parçasını üretim matına koy.',
+                    'Dişli çark simgesine tıklayarak meşaleyi üret.',
+                    'Eline alıp çakmakla tutuşturarak kullan.'
+                ],
+                tip: 'Sönmeye yakın üzerine yeni kumaş ekleyerek kullanım süresini uzatabilirsin.'
+            },
+            {
+                id: 'sotf-16',
+                game: 'Sons of the Forest',
+                category: 'Yapı & Üretim',
+                rarity: 'Başlangıç',
+                iconKey: 'pickaxe',
+                title: 'Onarım Aleti (Repair Tool)',
+                description: 'Saldırı veya çatışma sırasında hasar gören üs yapılarını ve duvarları tamir etmeye yarayan alet.',
+                materials: ['1x Sopa (Stick)', '1x Taş (Rock)', '1x İp (Rope)'],
+                steps: [
+                    '1 Sopa, 1 Taş ve 1 İp toplayıp envanterdeki üretim matında birleştir.',
+                    'Dişli çark simgesine tıklayarak Onarım Aletini üret.',
+                    'Hasarlı yapı veya duvarın yanına gelip aletle tamir et.'
+                ],
+                tip: 'Yamyam baskınlarından sonra üs duvarlarını hızlıca ayağa kaldırmak için el altında tut.'
+            },
+            {
+                id: 'sotf-17',
+                game: 'Sons of the Forest',
+                category: 'Yapı & Üretim',
+                rarity: 'Orta Seviye',
+                iconKey: 'gear',
+                title: 'Halat Hattı İpi (Zipline Rope)',
+                description: 'Halat fırlatıcı (Rope Gun) ile hat kurup kayarak hızlı geçiş yapmanı sağlayan halat mühimmatı.',
+                materials: ['1x 3D Baskı Kanca (Printed Grappling Hook)', '1x İp (Rope)'],
+                steps: [
+                    '3D yazıcıda reçine kullanarak Kanca üret ve çantanda 1 İp bulundur.',
+                    'Envanteri (I) açıp Kanca ile İpi üretim matında birleştir.',
+                    'Halat fırlatıcıyı doldurup iki nokta arasına hat çek.'
+                ],
+                tip: 'Yüksek tepelerden veya kütük/malzeme hatlarında hızlı ulaşım için idealdir.'
+            },
+            {
+                id: 'sotf-18',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Başlangıç',
+                iconKey: 'potion',
+                title: 'Sağlık Karışımı (Health Mix)',
+                description: 'Doğadaki şifalı bitkilerle yapılan, çatışma sonrası can yenileyen temel sağlık karışımı.',
+                materials: ['1x Aloe Vera', '1x Civanperçemi (Yarrow)'],
+                steps: [
+                    'Orman ve sahil çevresinden Aloe Vera ve Civanperçemi bitkilerini topla.',
+                    'Envanterdeki (I) üretim matında bitkileri birleştir.',
+                    'Canın azaldığında karışımı içerek sağlığını tazele.'
+                ],
+                tip: 'Saksılarda bitki yetiştirerek düzenli sağlık karışımı kaynağı oluşturabilirsin.'
+            },
+            {
+                id: 'sotf-19',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Orta Seviye',
+                iconKey: 'potion',
+                title: 'Sağlık Karışımı + (Health Mix +)',
+                description: 'Üçlü bitki kombinasyonuyla hazırlanan ve standart karışıma göre çok daha fazla can dolduran gelişmiş karışım.',
+                materials: ['1x Aloe Vera', '1x Atkuyruğu Otu (Horsetail)', '1x Yakıotu (Fireweed)'],
+                steps: [
+                    'Aloe Vera, Atkuyruğu Otu ve Yakıotu bitkilerini topla.',
+                    'Envanterini (I) açıp üç bitkiyi üretim matında birleştir.',
+                    'Dişli çark simgesine tıklayarak Sağlık Karışımı + üret.'
+                ],
+                tip: 'Mağara ve sığınak keşiflerinden önce çantana birkaç adet almak güvenli olur.'
+            },
+            {
+                id: 'sotf-20',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Başlangıç',
+                iconKey: 'potion',
+                title: 'Enerji Karışımı (Energy Mix)',
+                description: 'Koşma, dövüş ve inşaat sırasında azalan dayanıklılık/enerjiyi yükselten karışım.',
+                materials: ['1x Hindiba (Chicory)', '1x Ok Yaprağı (Arrowleaf)'],
+                steps: [
+                    'Çayır ve orman alanlarından Hindiba ile Ok Yaprağı topla.',
+                    'Envanterdeki (I) üretim matında bitkileri birleştir.',
+                    'Enerjin düştüğünde karışımı kullanarak toparlan.'
+                ],
+                tip: 'Uzun koşular ve yoğun yakın dövüş öncesinde içmek akıcılığı artırır.'
+            },
+            {
+                id: 'sotf-21',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Orta Seviye',
+                iconKey: 'potion',
+                title: 'Enerji Karışımı + (Energy Mix +)',
+                description: 'Daha yüksek dayanıklılık ve enerji desteği sağlayan gelişmiş enerji karışımı.',
+                materials: ['1x Hindiba (Chicory)', '1x Şeytan Sopası (Devil\'s Club)', '1x Yakıotu (Fireweed)'],
+                steps: [
+                    'Hindiba, Şeytan Sopası ve Yakıotu bitkilerini topla.',
+                    'Envanteri (I) açıp üç bitkiyi üretim matında birleştir.',
+                    'Dişli çark simgesine tıklayarak Enerji Karışımı + üret.'
+                ],
+                tip: 'Zorlu bölgelerde hem saldırı hem kaçış dayanıklılığını yüksek tutmak için kullan.'
+            },
+            {
+                id: 'sotf-22',
+                game: 'Sons of the Forest',
+                category: 'Yapı & Üretim',
+                rarity: 'Orta Seviye',
+                iconKey: 'gear',
+                title: 'C4 Patlayıcı & Uzaktan Kumanda',
+                description: 'Kaya bloklarını kırmak, engelleri açmak ve büyük gruplara yüksek patlayıcı hasar vermek için kullanılır.',
+                materials: ['1x C4 Tuğlası (C4 Brick)', '1x Uzaktan Kumanda (Remote)'],
+                steps: [
+                    'Sığınak ve askeri sandıklardan C4 Tuğlası ve Uzaktan Kumanda topla.',
+                    'C4 tuğlasını kırılacak kayaya veya hedef noktaya yerleştir.',
+                    'Güvenli mesafeye çekilip uzaktan kumanda ile patlat.'
+                ],
+                tip: 'Ağır kayalık girişleri açmak için patlayıcıları tek seferde üst üste yığmak yerine sırayla dene.'
+            },
+            {
+                id: 'sotf-23',
+                game: 'Sons of the Forest',
+                category: 'Yapı & Üretim',
+                rarity: 'Gelişmiş',
+                iconKey: 'gear',
+                title: 'Elektrikli Çit (Electric Fence)',
+                description: 'Üs çevresine çekilen, temas eden düşmanlara şok hasarı veren savunma hattı.',
+                materials: ['Kütük (Log)', 'Sopa (Stick)', 'Kablo / Pil Bileşenleri'],
+                steps: [
+                    'Rehber kitabı (Survival Guide) açıp savunma / çit yapıları bölümüne geç.',
+                    'Çit direklerini yerleştirip kütük ve sopalarla tamamla.',
+                    'Hat enerjisini bağlayarak üs çevresini düşmanlara karşı koru.'
+                ],
+                tip: 'Gece baskınlarından önce çit hatlarını kontrol edip hasar gören kısımları onar.'
+            },
+            {
+                id: 'sotf-24',
+                game: 'Sons of the Forest',
+                category: 'Yapı & Üretim',
+                rarity: 'Orta Seviye',
+                iconKey: 'table',
+                title: 'Savunma Tuzakları (Sopa & Keskin Kazık)',
+                description: 'Üs girişlerine ve geçitlere kurulan, yaklaşan düşmanları yavaşlatan veya ağır yaralayan tuzaklar.',
+                materials: ['Sopa (Stick)', 'Kütük (Log)', 'İp (Rope)'],
+                steps: [
+                    'Rehber kitabında tuzak planını seçip üs girişinin önündeki araziye yerleştir.',
+                    'Gerekli sopa ve kütükleri taşıyarak inşaatı bitir.',
+                    'Tetiklendikten sonra gerekirse tekrar kurulum/onarım yap.'
+                ],
+                tip: 'Tuzakları tek sıraya dizmek yerine aralıklı kurmak kalabalık saldırılarda daha verimli olur.'
+            },
+            {
+                id: 'sotf-25',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Orta Seviye',
+                iconKey: 'torch',
+                title: 'Kurutulmuş Et & Kış Stoku',
+                description: 'Kış mevsiminde yiyecek azalmadan önce etleri kurutup kurutma askısında saklama hayatta kalma taktiği.',
+                materials: ['Çiğ Et / Balık', 'Kurutma Askısı (Drying Rack)', 'Ateş Kaynağı'],
+                steps: [
+                    'Avladığın hayvan ve balıklardan çiğ et elde et.',
+                    'Üssünde kurutma askısı kurup etleri askıya as.',
+                    'Kış gelmeden önce uzun süre bozulmadan saklanabilecek stok oluştur.'
+                ],
+                tip: 'Kışın su kaynakları donduğunda taze yiyecek bulmak zorlaşır; sonbaharda stok yapmak şarttır.'
+            },
+            {
+                id: 'sotf-26',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Gelişmiş',
+                iconKey: 'armor',
+                title: 'Zırh Katmanlama & Tamir Rutini',
+                description: 'Çatışma öncesi tam zırh doluluğu sağlamak ve mağara inişlerinde hasar almayı en aza indirme rutini.',
+                materials: ['Kemik / Deri / Yaprak / Tech Zırh Parçaları', 'Yedek Malzeme Stoku'],
+                steps: [
+                    'Mağaraya inmeden önce mevcut zırh barını sonuna kadar doldur.',
+                    'Çatışma sırasında zırh katmanların azaldıkça güvenli bir köşede yenile.',
+                    'Üsse döndüğünde kemik ve malzeme stokunu tekrar tamamla.'
+                ],
+                tip: 'Zırh barı varken canın doğrudan erimez; özellikle dar mağara koridorlarında hayat kurtarır.'
+            },
+            {
+                id: 'sotf-27',
+                game: 'Sons of the Forest',
+                category: 'Yapı & Üretim',
+                rarity: 'Başlangıç',
+                iconKey: 'axe',
+                title: 'Kütük Bölme & Yarım Kütük Yapımı',
+                description: 'Kestiğin kütükleri dikey veya yatay olarak bölerek duvar, döşeme ve çatı inşaatında kullanma tekniği.',
+                materials: ['Kütük (Log)', 'Balta (Axe)'],
+                steps: [
+                    'Ağaç kesip kütüğü yere bırak veya taşıdığın kütüğü inşaat noktasına getir.',
+                    'Balta ile kütüğe vurarak ortadan ikiye böl veya yanlamasına kes.',
+                    'Bölünmüş parçaları duvar yüksekliği, pencere veya döşeme için kullan.'
+                ],
+                tip: 'Kelvin\'e kütük taşıma ve toplama emri vermek büyük üs inşaatlarını çok hızlandırır.'
+            },
+            {
+                id: 'sotf-28',
+                game: 'Sons of the Forest',
+                category: 'Yapı & Üretim',
+                rarity: 'Başlangıç',
+                iconKey: 'torch',
+                title: 'Kamp Ateşi & Isınma Noktası',
+                description: 'Gece serinliğinde veya yağmur/kar altında üşümeyi önleyen ve et pişirmeye yarayan temel ateş.',
+                materials: ['Sopa (Stick)', 'Kütük (Log) / Yaprak', 'Çakmak (Lighter)'],
+                steps: [
+                    'Rehber kitabı veya sopa birleştirme ile ateş yerini belirle.',
+                    'Odun ekleyip çakmakla (Lighter) ateşi tutuştur.',
+                    'Çiğ etleri ateşte pişirerek açlık ve enerji değerlerini yükselt.'
+                ],
+                tip: 'Ateşin yanına yatak/çadır veya sığınak kurmak geceyi güvenle atlamanı sağlar.'
+            },
+            {
+                id: 'sotf-29',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Başlangıç',
+                iconKey: 'potion',
+                title: 'Su Toplama & Arıtma (Matara)',
+                description: 'Temiz su kaynaklarından matara doldurarak susuzluğu giderme ve zehirlenmeden hayatta kalma.',
+                materials: ['Matara (Flask)', 'Tatlı Su Kaynağı / Kar / Yağmur'],
+                steps: [
+                    'Akan dere veya göl kenarına gidip mataranı doldur.',
+                    'Kirli sudan kaçınmak için mümkün olduğunca temiz akan suları tercih et.',
+                    'Susuzluk barı azaldıkça matarayla su iç.'
+                ],
+                tip: 'Keşfe çıkarken mataranın dolu olduğundan emin ol; susuzluk max dayanıklılığı düşürür.'
+            },
+            {
+                id: 'sotf-30',
+                game: 'Sons of the Forest',
+                category: 'İpuçları',
+                rarity: 'Orta Seviye',
+                iconKey: 'gear',
+                title: '3D Yazıcı & Reçine Yönetimi',
+                description: 'Sığınaklardaki 3D yazıcılarda reçine harcayarak matara, kanca, ok veya Tech Mesh üretme.',
+                materials: ['3D Yazıcı Reçinesi (Printer Resin)', '3D Yazıcı İstasyonu'],
+                steps: [
+                    'Sığınak içindeki 3D yazıcının yanına yaklaş ve E tuşuyla menüyü aç.',
+                    'Reçine miktarını kontrol edip ihtiyacın olan eşyayı seç.',
+                    'Yazdırma tamamlandığında eşyayı tepsiden envanterine al.'
+                ],
+                tip: 'Reçine buldukça topla; Tech Mesh ve kanca gibi kritik parçalar için her zaman lazımdır.'
+            },
+            {
+                id: 'sotf-31',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Orta Seviye',
+                iconKey: 'sword',
+                title: 'Av Bıçağı & Sessiz Yakın Dövüş',
+                description: 'Hızlı vuruş hızı ve düşük enerji tüketimiyle dar alanlarda pratik savunma sağlayan bıçak.',
+                materials: ['Av Bıçağı (Utility Knife)', 'İsteğe Bağlı Koli Bandı / Sopa'],
+                steps: [
+                    'Kamplardan ve çantalardan Av Bıçağını envanterine al.',
+                    'Hızlı yakın dövüş saldırıları için çubuk/kısayol üzerinden kuşan.',
+                    'Mızrak üretiminde yardımcı alet olarak da kullan.'
+                ],
+                tip: 'Enerjin azaldığında ağır balta yerine hızlı vuruşlarla tempo korumak işe yarar.'
+            },
+            {
+                id: 'sotf-32',
+                game: 'Sons of the Forest',
+                category: 'İpuçları',
+                rarity: 'Gelişmiş',
+                iconKey: 'table',
+                title: 'Mağara Keşfi & Işık/İp Hazırlığı',
+                description: 'Yeraltı mağaralarında yön kaybetmemek ve düşmanlara hazırlıksız yakalanmamak için keşif düzeni.',
+                materials: ['Meşale / Fener', 'Sağlık & Enerji Karışımları', 'Zırh Seti'],
+                steps: [
+                    'İniş öncesi zırhını yenile ve sağlık/enerji karışımlarını çantana koy.',
+                    'Karanlık tünellerde ışık kaynağını açık tutarak ilerle.',
+                    'Çatışma sonrası nefeslenip koridorları dikkatli kontrol et.'
+                ],
+                tip: 'Mağara çıkışlarını ve yol ayrımlarını aklında tutmak dönüş yolunu kolaylaştırır.'
+            },
+            {
+                id: 'sotf-33',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Orta Seviye',
+                iconKey: 'gear',
+                title: 'El Bombası & Patlayıcı Zamanlama',
+                description: 'Sıkışan gruplara veya dar koridorlara fırlatılarak yüksek alan hasarı veren patlayıcı taktiği.',
+                materials: ['El Bombası (Grenade)', 'Güvenli Siper Noktası'],
+                steps: [
+                    'Askeri kasalar ve kamp sandıklarından El Bombası topla.',
+                    'Düşmanların yoğunlaştığı alanı hedefleyerek fırlat.',
+                    'Patlama şarapnelinden etkilenmemek için siper al.'
+                ],
+                tip: 'Tepeden veya yüksek noktadan atıldığında isabet oranı artar.'
+            },
+            {
+                id: 'sotf-34',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Gelişmiş',
+                iconKey: 'gear',
+                title: 'Tabanca & 9mm Mühimmat Kullanımı',
+                description: 'Hızlı atış ve orta mesafe isabetiyle tekli veya yakınlaşan hedefleri durdurmaya yarayan ateşli silah.',
+                materials: ['9mm Tabanca (Pistol)', '9mm Mühimmat (Ammo)'],
+                steps: [
+                    'Bulunduğu yerlerden tabancayı ve 9mm mermileri envanterine al.',
+                    'Çatışma sırasında kafaya veya gövdeye kontrollü atış yap.',
+                    'Mermileri sığınak ve kamp kasalarından düzenli yenile.'
+                ],
+                tip: 'Mermiler sınırlı olduğu için kolay hedeflerde ok veya yakın dövüş kullanmak daha ekonomik olur.'
+            },
+            {
+                id: 'sotf-35',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Gelişmiş',
+                iconKey: 'sword',
+                title: 'Av Tüfeği (Shotgun) & Yakın Baskı',
+                description: 'Çok yakın mesafede yüksek saçma hasarıyla ani saldırıları ve ağır mutantları durduran silah.',
+                materials: ['Av Tüfeği (Shotgun)', '12 Gauge / Slug Mühimmat'],
+                steps: [
+                    'İlgili noktalardan av tüfeğini ve fişekleri topla.',
+                    'Dar koridor veya kapı çıkışlarında hedef yaklaşırken ateşle.',
+                    'Doldurma süresini hesaba katarak geri çekilme açısı bırak.'
+                ],
+                tip: 'Mağara dar boğazlarında ani baskınlara karşı çok etkilidir.'
+            },
+            {
+                id: 'sotf-36',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Orta Seviye',
+                iconKey: 'torch',
+                title: 'Sersemletici Cop (Stun Baton) Kullanımı',
+                description: 'Elektrikli şok etkisiyle hedefleri sersemletip geri iten, düşük enerjili savunma aracı.',
+                materials: ['Sersemletici Cop (Stun Baton)', 'Pil Desteği'],
+                steps: [
+                    'Copu kuşanıp yakın mesafedeki saldırgana elektrik şoku ver.',
+                    'Sersemleyen düşmandan avantaj alarak geri çekil veya kombo yap.',
+                    'Mağara ve dar alanlarda kalabalık kontrolü için kullan.'
+                ],
+                tip: 'Üzerine atlayan çevik düşmanların ritmini bozmak için idealdir.'
+            },
+            {
+                id: 'sotf-37',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Orta Seviye',
+                iconKey: 'axe',
+                title: 'İtfaiye Baltası / Ağır Balta Stratejisi',
+                description: 'Yüksek kesme ve darbe gücüyle hem ağaç kesmede hem yakın çatışmada ağır vuruş sağlayan balta.',
+                materials: ['Ağır Balta', 'Dayanıklılık / Enerji Stoku'],
+                steps: [
+                    'Baltayı envanterden kuşanıp ağaç gövdelerine veya düşmanlara savur.',
+                    'Enerji barın düşerken vuruş aralarını kontrollü tut.',
+                    'Kütük işleme ve savunma hatlarında aktif kullan.'
+                ],
+                tip: 'Enerji karışımıyla birlikte kullanıldığında uzun süre kesintisiz çalışabilirsin.'
+            },
+            {
+                id: 'sotf-38',
+                game: 'Sons of the Forest',
+                category: 'Yapı & Üretim',
+                rarity: 'Başlangıç',
+                iconKey: 'table',
+                title: 'Temel Kulübe & Barınak İnşası',
+                description: 'Yağmur, soğuk ve gece baskınlarından korunmak için kurulan ilk yaşam ve dinlenme alanı.',
+                materials: ['Kütük (Log)', 'Sopa (Stick)', 'Taş / Yaprak'],
+                steps: [
+                    'Rehber kitabını açıp düz bir zemin üzerinde barınak planını yerleştir.',
+                    'Gerekli kütük ve sopaları taşıyarak çerçeve ve duvarları tamamla.',
+                    'İçine yatak ve ateş ekleyerek güvenli üs merkezi oluştur.'
+                ],
+                tip: 'Eğimli veya kayalık alanlar yerine düz ve görüşü açık yer seçmek inşaatı kolaylaştırır.'
+            },
+            {
+                id: 'sotf-39',
+                game: 'Sons of the Forest',
+                category: 'Yapı & Üretim',
+                rarity: 'Orta Seviye',
+                iconKey: 'table',
+                title: 'Çift Katlı Üs & Balkon Savunması',
+                description: 'Yüksekten menzilli saldırı yapmanı sağlayan ve zemin katı düşmanlardan koruyan katlı yapı.',
+                materials: ['Kütük (Log)', 'Yarım Kütük', 'Merdiven / Rampa Malzemeleri'],
+                steps: [
+                    'Alt kat duvarlarını tamamlayıp üst kat döşeme kütüklerini yerleştir.',
+                    'Üst kata güvenli erişim merdiveni veya rampası ekle.',
+                    'Balkon korkuluğu bırakarak ok ve fırlatıcılarla yüksekten savunma yap.'
+                ],
+                tip: 'Giriş merdivenini tek noktada toplayıp savunmayı oraya yoğunlaştır.'
+            },
+            {
+                id: 'sotf-40',
+                game: 'Sons of the Forest',
+                category: 'Yapı & Üretim',
+                rarity: 'Başlangıç',
+                iconKey: 'table',
+                title: 'Kütük & Sopa Depolama Rafları',
+                description: 'Üs içinde dağınık duran kütük ve sopaları düzenli istifleyip inşaat hızını artıran depolama yapıları.',
+                materials: ['Kütük (Log)', 'Sopa (Stick)'],
+                steps: [
+                    'Rehber kitabından Log Holder veya Stick Holder planını yerleştir.',
+                    'Kestiğin kütükleri ve topladığın sopaları raflara istifle.',
+                    'İnşaat yaparken doğrudan raflardan malzeme çekerek zaman kazan.'
+                ],
+                tip: 'Kelvin\'e raf doldurma emri vererek üs inşaatı sırasında malzeme akışını sürekli tutabilirsin.'
+            },
+            {
+                id: 'sotf-41',
+                game: 'Sons of the Forest',
+                category: 'Yapı & Üretim',
+                rarity: 'Orta Seviye',
+                iconKey: 'table',
+                title: 'Kemik & Kaynak Rafı Düzeni',
+                description: 'Zırh üretimi için kemikleri ve diğer malzemeleri düzenli saklayarak hızlı üretim sağlayan depolama.',
+                materials: ['Kemik (Bone)', 'Sopa / Kütük'],
+                steps: [
+                    'Üs içinde üretim alanına yakın bir noktaya depolama rafı kur.',
+                    'Yaktığın düşmanlardan çıkan kemikleri buraya biriktir.',
+                    'Zırh yenileyeceğin zaman doğrudan stoktan çekerek üret.'
+                ],
+                tip: 'Üretim matına yakın depolama kurmak envanter ve malzeme gidiş gelişini azaltır.'
+            },
+            {
+                id: 'sotf-42',
+                game: 'Sons of the Forest',
+                category: 'Yapı & Üretim',
+                rarity: 'Gelişmiş',
+                iconKey: 'gear',
+                title: 'Çevre Duvarı & Keskin Kazık Çiti',
+                description: 'Düşmanların üs içine doğrudan girmesini engelleyen kalın kütük ve sivri uçlu savunma hattı.',
+                materials: ['Kütük (Log)', 'Balta (Sivri Uç Şekillendirme)'],
+                steps: [
+                    'Üs çevresine kesintisiz kütük duvar hattı çek.',
+                    'Üst kısımları sivri kazık formuna getirerek tırmanma/geçiş zorluğu yarat.',
+                    'Girişlere kontrollü kapı ve tuzak hattı ekle.'
+                ],
+                tip: 'Duvarların dışında küçük bir tampon alan bırakmak fırlatıcı ve tuzak kullanımını rahatlatır.'
+            },
+            {
+                id: 'sotf-43',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Başlangıç',
+                iconKey: 'potion',
+                title: 'Yabani Meyve & Mantar Tanıma',
+                description: 'Ormanda bulunan yenilebilir ve zehirli bitkileri ayırt ederek güvenli beslenme ve zehirli ok üretimi.',
+                materials: ['Orman Meyveleri & Mantarlar', 'Sağlık / Enerji Desteği'],
+                steps: [
+                    'Topladığın meyve ve mantarların etkilerini dikkatle gözlemle.',
+                    'Güvenli olanları açlık/su/enerji için tüket, zehirli olanları zehirli okta kullan.',
+                    'Bilinmeyen bitkileri rastgele çoklu tüketmekten kaçın.'
+                ],
+                tip: 'Zehirli meyveler yakın dövüş yerine zehirli ok tariflerinde değerlendirildiğinde daha faydalıdır.'
+            },
+            {
+                id: 'sotf-44',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Orta Seviye',
+                iconKey: 'torch',
+                title: 'Balık Tutma & Deniz/Dere Avcılığı',
+                description: 'Kıyı ve akarsulardaki balıkları avlayarak protein ve enerji kaynağı sağlama yöntemi.',
+                materials: ['Mızrak (Spear)', 'Sığ Su / Dere / Kıyı'],
+                steps: [
+                    'Berrak sığ sulara veya derelere yaklaşarak balıkları tespit et.',
+                    'Mızrağı suyun içine saplayarak veya fırlatarak balıkları avla.',
+                    'Avladığın balıkları ateşte pişir veya kurutarak sakla.'
+                ],
+                tip: 'Güneş ışığı suya dik geldiğinde balıkları görmek daha kolaydır.'
+            },
+            {
+                id: 'sotf-45',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Orta Seviye',
+                iconKey: 'potion',
+                title: 'Bitki Yetiştirme & Bahçe Saksıları',
+                description: 'Şifalı bitkileri üs içinde yetiştirerek sürekli Sağlık ve Enerji Karışımı üretme altyapısı.',
+                materials: ['Saksı / Bahçe Alanı', 'Aloe Vera / Civanperçemi / Hindiba / Yakıotu'],
+                steps: [
+                    'Üs içinde güvenli bir alanda bitki yetiştirme planı kur.',
+                    'Tohum/bitki örneklerini yerleştirerek düzenli hasat al.',
+                    'Hasat edilen bitkilerle Sağlık ve Enerji Karışımı + üret.'
+                ],
+                tip: 'İç veya kapalı/korumalı alanda bitki yetiştirmek dış baskınlardan etkilenmeyi azaltır.'
+            },
+            {
+                id: 'sotf-46',
+                game: 'Sons of the Forest',
+                category: 'İpuçları',
+                rarity: 'Başlangıç',
+                iconKey: 'table',
+                title: 'Kelvin Komutları & Odun/Taş Lojistiği',
+                description: 'Kelvin\'e doğru görevleri vererek üs inşaatı ve kaynak toplamada zaman kazanma rehberi.',
+                materials: ['Not Defteri / Komut Ekranı', 'Açık Alan / Depo Rafları'],
+                steps: [
+                    'Kelvin\'in yanına gidip komut seçeneklerini aç.',
+                    'İhtiyacına göre kütük, sopa veya taş toplama/taşıma komutunu ver.',
+                    'Rafları dolu tutarak akışın kesilmemesini sağla.'
+                ],
+                tip: 'Ağaçların çok sık olduğu yerde kesim yaparken Kelvin\'in devrilen ağaçlardan uzak durmasına dikkat et.'
+            },
+            {
+                id: 'sotf-47',
+                game: 'Sons of the Forest',
+                category: 'İpuçları',
+                rarity: 'Orta Seviye',
+                iconKey: 'bow',
+                title: 'Virginia ile İlişki & Kamp Güvenliği',
+                description: 'Virginia\'yı ürkütmeden güvenini kazanarak üs çevresinde keşif ve savunma desteği alma taktiği.',
+                materials: ['Sabırlı Yaklaşım', 'Güvenli Kamp Ortamı'],
+                steps: [
+                    'Üs çevresinde belirdiğinde ani silah sallama veya üzerine koşma.',
+                    'Düzenli olarak kamp alanında vakit geçirip güven seviyesini yükselt.',
+                    'Güven arttıkça kamp çevresinde daha aktif dolaşmasına izin ver.'
+                ],
+                tip: 'Üs çevresini güvenli tutmak Virginia\'nın kampta rahatça bulunmasını sağlar.'
+            },
+            {
+                id: 'sotf-48',
+                game: 'Sons of the Forest',
+                category: 'İpuçları',
+                rarity: 'Gelişmiş',
+                iconKey: 'gear',
+                title: 'GPS Konumlandırıcı & Rota İşaretleme',
+                description: 'Önemli sığınakları, mağara girişlerini ve üs konumlarını GPS üzerinden işaretleyip kaybolmama.',
+                materials: ['GPS Bulucu (GPS Locator)', 'Harita / Tablet'],
+                steps: [
+                    'Kritik noktalara veya üs girişine GPS işaretçisi yerleştir.',
+                    'Haritayı açarak işaretli noktaları ve yönünü kontrol et.',
+                    'Yeni keşif rotalarını işaretleyerek dönüş yolunu garantiye al.'
+                ],
+                tip: 'Kışın kar yağışı görüşü azalttığında GPS işaretleri yön bulmayı çok kolaylaştırır.'
+            },
+            {
+                id: 'sotf-49',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Orta Seviye',
+                iconKey: 'axe',
+                title: 'Sopa & Taş Kombosu ile Hızlı Başlangıç',
+                description: 'İlk 5 dakikada en temel savunma ve toplama düzenini kurmak için pratik başlangıç.',
+                materials: ['Sopa (Stick)', 'Taş (Rock)', 'İp / Kumaş'],
+                steps: [
+                    'Etrafındaki çalı ve yerdeki taşlardan hızlıca başlangıç malzemesi topla.',
+                    'Meşale, mızrak veya sopa gibi ilk araçları envanterde üret.',
+                    'İlk tehditlere karşı mesafe koruyarak savunma yap.'
+                ],
+                tip: 'Çantandaki malzemeleri kontrol edip gereksiz bekletmeden faydalı eşyalara çevir.'
+            },
+            {
+                id: 'sotf-50',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Gelişmiş',
+                iconKey: 'bow',
+                title: '3D Baskı Ok & Yüksek Verimli Menzil',
+                description: '3D yazıcıda üretilen oklarla standart oklara alternatif mühimmat stoku oluşturma.',
+                materials: ['3D Yazıcı Reçinesi', '3D Yazıcı İstasyonu'],
+                steps: [
+                    'Sığınaktaki 3D yazıcıdan ok yazdırma seçeneğini seç.',
+                    'Reçine stokuna göre ok mühimmatı üret.',
+                    'İhtiyaca göre normal veya ateşli/patlayıcı/şoklu ok olarak kullan.'
+                ],
+                tip: 'Mağara keşfi öncesi ok sayını artırmak menzilli çatışmalarda elini rahatlatır.'
+            },
+            {
+                id: 'sotf-51',
+                game: 'Sons of the Forest',
+                category: 'Yapı & Üretim',
+                rarity: 'Orta Seviye',
+                iconKey: 'gear',
+                title: 'Halat Fırlatıcı (Rope Gun) Kurulumu',
+                description: 'İki nokta arasına halat çekerek hızlı ulaşım ve kütük/malzeme akışı sağlayan ekipman.',
+                materials: ['Halat Fırlatıcı (Rope Gun)', 'Halat Hattı İpi (Zipline Rope)'],
+                steps: [
+                    'Halat fırlatıcıyı kuşanıp ilk bağlantı noktasına nişan al ve ateşle.',
+                    'İkinci noktaya geçip hattı sabitleyerek zipline oluştur.',
+                    'Hat boyunca kayarak hızlıca geçiş yap.'
+                ],
+                tip: 'Yüksek bir tepe veya kule ile alt bölge arasına kurulan hatlar çok pratiktir.'
+            },
+            {
+                id: 'sotf-52',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Gelişmiş',
+                iconKey: 'armor',
+                title: 'Kış Mevsimi Soğuk & Donma Önlemleri',
+                description: 'Karlı ve soğuk havalarda vücut ısısını koruma, ateş/barınak ve yiyecek planlaması.',
+                materials: ['Kamp Ateşi / Kapalı Barınak', 'Kurutulmuş Et & Karışımlar', 'Zırh / Kıyafet'],
+                steps: [
+                    'Kış başlamadan önce yiyecek kurutma ve odun/sopa stokunu tamamla.',
+                    'Soğuk arttığında kapalı barınak veya ateş çevresinde ısın.',
+                    'Uzun yürüyüşlerde enerji ve sağlık karışımlarını yanında taşı.'
+                ],
+                tip: 'Kışın donan göl ve dereler yerine alternatif su/kar çözümlerini önceden planla.'
+            },
+            {
+                id: 'sotf-53',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Orta Seviye',
+                iconKey: 'torch',
+                title: 'Yakıcı Tuzak & Ateş Kontrolü',
+                description: 'Düşman gruplarını ateşe vererek alan hasarı veren ve kaçış yollarını daraltan taktik.',
+                materials: ['Molotof / Yanan Ok', 'Ateş Kaynağı'],
+                steps: [
+                    'Saldırı yönündeki dar geçit veya tuzak bölgesini belirle.',
+                    'Molotof veya yanan ok ile düşman grubunu tutuştur.',
+                    'Yanma hasarı sürerken menzilden güvenli vuruşlar yap.'
+                ],
+                tip: 'Kendi üs yapılarının yakınında kontrolsüz ateş kullanırken ahşap/yaprak kısımlara dikkat et.'
+            },
+            {
+                id: 'sotf-54',
+                game: 'Sons of the Forest',
+                category: 'İpuçları',
+                rarity: 'Orta Seviye',
+                iconKey: 'sword',
+                title: 'Yakın Dövüşte Kaçınma & Geri Adım',
+                description: 'Düşman vuruş animasyonlarını okuyup darbe almadan geri adım ve karşı saldırı yapma tekniği.',
+                materials: ['Yakın Dövüş Silahı', 'Enerji / Dayanıklılık'],
+                steps: [
+                    'Düşman saldırı animasyonuna girdiğinde mesafe aç veya yana çekil.',
+                    'Saldırı boşa düştükten sonra kısa ve net vuruşlarla karşılık ver.',
+                    'Enerjin azaldığında geri çekilip nefes al.'
+                ],
+                tip: 'Aynı anda çok fazla düşman çevreni sararsa geri çekilip dar bir hat oluştur.'
+            },
+            {
+                id: 'sotf-55',
+                game: 'Sons of the Forest',
+                category: 'Yapı & Üretim',
+                rarity: 'Gelişmiş',
+                iconKey: 'table',
+                title: 'Gözetleme Kulesi & Menzilli Savunma',
+                description: 'Üs çevresini yukarıdan gözlemlemek ve yaklaşan gruplara ok/fırlatıcıyla müdahale etmek için kule.',
+                materials: ['Kütük (Log)', 'Yarım Kütük', 'Merdiven / Platform'],
+                steps: [
+                    'Üs sınırına yakın hakim bir noktada kule temelini ve platformunu kur.',
+                    'Güvenli korkuluk ve erişim merdiveni ekle.',
+                    'Yaklaşan grupları ok ve patlayıcılarla kule üzerinden karşıla.'
+                ],
+                tip: 'Kule platformunu geniş tutmak hareket ve nişan almayı kolaylaştırır.'
+            },
+            {
+                id: 'sotf-56',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Başlangıç',
+                iconKey: 'potion',
+                title: 'Enerji Barını Dolu Tutma Rutini',
+                description: 'İnşaat, odun kesme ve koşu sırasında enerji tükenmesini engelleyen temel alışkanlıklar.',
+                materials: ['Enerji Karışımı / Enerji Karışımı +', 'Yiyecek & Su'],
+                steps: [
+                    'Ağır işlere başlamadan önce açlık, susuzluk ve enerji seviyelerini kontrol et.',
+                    'Enerji düştüğünde karışım veya dinlenme ile toparlan.',
+                    'Çantanda her zaman acil durum için enerji desteği bulundur.'
+                ],
+                tip: 'Enerji bitik haldeyken yoğun çatışmaya girmek kaçış şansını azaltır.'
+            },
+            {
+                id: 'sotf-57',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Gelişmiş',
+                iconKey: 'gear',
+                title: 'Kombinasyon Patlayıcı & Tuzak Kurulumu',
+                description: 'Tuzak hattı veya dar geçitlerle patlayıcıları birleştirerek yüksek hasarlı savunma kurma.',
+                materials: ['C4 / Yapışkan Bomba', 'Tuzak / Savunma Hattı'],
+                steps: [
+                    'Düşmanların mutlaka geçeceği giriş veya dar koridoru seç.',
+                    'Patlayıcıyı stratejik noktaya yerleştirip güvenli mesafeye geç.',
+                    'Kalabalık hedef hizaya girdiğinde patlatarak büyük hasar ver.'
+                ],
+                tip: 'Kendi savunma duvarlarının dibinde patlatırken duvar hasarını göz önünde bulundur.'
+            },
+            {
+                id: 'sotf-58',
+                game: 'Sons of the Forest',
+                category: 'İpuçları',
+                rarity: 'Efsanevi',
+                iconKey: 'armor',
+                title: 'Büyük Sığınak & Boss Hazırlık Paketi',
+                description: 'En zorlu yeraltı sığınaklarına ve boss karşılaşmalarına girmeden önce yapılması gereken tam hazırlık.',
+                materials: ['Tam Zırh (Kemik / Tech)', 'Sağlık & Enerji Karışımları +', 'Çoklu Ok / Silah & Patlayıcı'],
+                steps: [
+                    'Zırh barını tam doldur ve yedek zırh/karışım stokunu çantana al.',
+                    'Hem menzilli (ok/ateşli) hem yakın/patlayıcı seçeneklerini hazır tut.',
+                    'Giriş öncesi kayıt alıp savunma ve kaçış rotalarını planla.'
+                ],
+                tip: 'Dar alanlarda panik yapmadan zırh yenileme ve siper alma zamanlamasına odaklan.'
+            },
+            {
+                id: 'sotf-59',
+                game: 'Sons of the Forest',
+                category: 'Yapı & Üretim',
+                rarity: 'Orta Seviye',
+                iconKey: 'table',
+                title: 'Kayıt Noktası & Çadır/Barınak Düzeni',
+                description: 'İlerlemeni kaybetmemek için üste ve kritik keşif rotalarına düzenli kayıt noktası kurma alışkanlığı.',
+                materials: ['Çadır / Barınak / Yatak Yapısı', 'Odun / Sopa / Yaprak'],
+                steps: [
+                    'Üs içinde kolay erişilebilir bir noktaya kayıt imkanı sunan barınak/yatak kur.',
+                    'Uzun keşif ve mağara öncesi ilerlemeni kaydet.',
+                    'Tehlikeli bölgelere girmeden önce son kaydının güncel olduğundan emin ol.'
+                ],
+                tip: 'Büyük inşaat veya mağara denemelerinden önce mutlaka kayıt almak emek kaybını önler.'
+            },
+            {
+                id: 'sotf-60',
+                game: 'Sons of the Forest',
+                category: 'İpuçları',
+                rarity: 'Orta Seviye',
+                iconKey: 'gear',
+                title: 'Envanter Üretim Matı (I) Hızlı Craft',
+                description: 'Malzemeleri çantada biriktirmeden doğrudan birleştirerek ok, zırh, karışım ve araç üretme.',
+                materials: ['Envanter Malzemeleri (Sopa, İp, Bant, Kumaş, Bitki vb.)'],
+                steps: [
+                    'I tuşuyla envanteri açıp merkezdeki üretim matını görüntüle.',
+                    'İlgili eşyanın tarif malzemelerine tıklayarak mata yerleştir.',
+                    'Dişli çark simgesine basarak üretimi anında tamamla.'
+                ],
+                tip: 'Sık ürettiğin ok ve karışımların malzeme kombinasyonlarını ezberlemek hız kazandırır.'
+            },
+            {
+                id: 'rust-1',
+                game: 'Rust',
+                category: 'Alet & Silah',
+                rarity: 'Başlangıç',
+                iconKey: 'pickaxe',
+                title: 'Taş Balta & Taş Kazma',
+                description: 'Wipe başlangıcında ilk ağaç, kenevir (cloth) ve taş/metal kaynaklarını toplamak için anında üretilen başlangıç aletleri.',
+                materials: ['10x Taş (Stone)', '100x Odun (Wood)'],
+                steps: [
+                    'Yerden yerdeki taşları ve odunları toplayarak başlangıç kaynaklarını elde et.',
+                    'Q tuşuyla üretim (crafting) menüsünü aç.',
+                    'Stone Hatchet ve Stone Pickaxe tariflerine tıklayıp üret.'
+                ],
+                tip: 'Ağaç keserken ekranda çıkan kırmızı X işaretine vurmak odun toplama hızını iki katına çıkarır!'
+            },
+            {
+                id: 'rust-2',
+                game: 'Rust',
+                category: 'Yapı & Üretim',
+                rarity: 'Başlangıç',
+                iconKey: 'table',
+                title: 'Araç Dolabı (Tool Cupboard - TC)',
+                description: 'Üssünün yapı yetkisini koruyan ve çürümeyi (decay) engellemek için içine kaynak koyman gereken en kritik üs yapısı.',
+                materials: ['1000x Odun (Wood)'],
+                steps: [
+                    '1000 odun toplayıp üretim menüsünden Tool Cupboard üret.',
+                    'İnşa planı veya çekiçle temelini attığın üssün en güvenli iç odasına yerleştir.',
+                    'Üzerine gelip E tuşuyla yetki al ve içine odun/taş/metal koy.'
+                ],
+                tip: 'TC\'yi asla dışarıdan tek kapıyla erişilebilecek açık bir yere koyma; etrafını taş/metal duvarlarla çevrele.'
+            },
+            {
+                id: 'rust-3',
+                game: 'Rust',
+                category: 'Hayatta Kalma',
+                rarity: 'Başlangıç',
+                iconKey: 'potion',
+                title: 'Kumaş Bandaj (Bandage)',
+                description: 'Kanama etkisini anında durduran ve çatışma sırasında az miktarda can kazandıran acil tıbbi malzeme.',
+                materials: ['15x Kumaş (Cloth)'],
+                steps: [
+                    'Haritada yeşil kenevir bitkilerini toplayarak 15 Kumaş elde et.',
+                    'Üretim menüsünden Bandage seçip hızlıca üret.',
+                    'Kanama başladığında kısayol tuşundan basarak uygula.'
+                ],
+                tip: 'Kumaş bulamazsan fazla kıyafetlerini geri dönüştürerek (recycle) kumaşa çevirebilirsin.'
+            },
+            {
+                id: 'rust-4',
+                game: 'Rust',
+                category: 'Yapı & Üretim',
+                rarity: 'Orta Seviye',
+                iconKey: 'gear',
+                title: 'Küçük Fırın (Furnace)',
+                description: 'Topladığın Metal Cevheri (Metal Ore) ve Sülfür Cevherini (Sulfur Ore) eriterek işlenmiş malzeme elde etmeni sağlar.',
+                materials: ['200x Taş (Stone)', '50x Odun (Wood)', '6x Düşük Dereceli Yakıt (Low Grade Fuel)'],
+                steps: [
+                    'Taş, odun ve Low Grade Fuel toplayıp Furnace üret.',
+                    'Üssünün içinde güvenli bir alana yerleştir.',
+                    'İçine odun, metal cevheri veya sülfür cevheri koyup ocağı yak.'
+                ],
+                tip: 'Fırın çalışırken duman çıktığı için dışarıdan duyulabilir; gece veya güvenli kapalı odalarda yakmak daha iyidir.'
+            },
+            {
+                id: 'rust-5',
+                game: 'Rust',
+                category: 'İpuçları',
+                rarity: 'Orta Seviye',
+                iconKey: 'gear',
+                title: 'Geri Dönüştürücü (Recycler) & Hurda Rotası',
+                description: 'Anıt ve yol kenarlarından topladığın gereksiz parçaları metal, kumaş ve yüksek kaliteli metale (HQM) çevirme taktiği.',
+                materials: ['Bileşenler (Fuse, Tarp, Pipe vb.)', 'Güvenli Geri Dönüş Rotası'],
+                steps: [
+                    'Yol kenarındaki varilleri kırıp kasalardan parça ve hurda (Scrap) topla.',
+                    'Yakındaki güvenli anıt veya safe zone içindeki Recycler\'a git.',
+                    'Eşyaları içeri koyup Recycle butonuna basarak hammaddeleri al.'
+                ],
+                tip: 'Üzerinde fazla hurda ve HQM varken çatışmaya girmemek için düzenli aralıklarla üsse dön.'
+            },
+            {
+                id: 'rust-6',
+                game: 'Rust',
+                category: 'Alet & Silah',
+                rarity: 'Başlangıç',
+                iconKey: 'bow',
+                title: 'Avcı Yayı (Hunting Bow) & Ahşap Ok',
+                description: 'Sessiz avlanma, hayvan derisi/yağı toplama ve erken çatışmalarda etkili temel menzilli silah.',
+                materials: ['200x Odun (Wood)', '50x Kumaş (Cloth)', 'Ok İçin 25x Odun + 10x Taş'],
+                steps: [
+                    'Odun ve kumaş toplayıp üretim menüsünden Hunting Bow üret.',
+                    'Ok üretip yay ile hızlıca çantana al.',
+                    'Geyik, domuz ve ayı avlayarak deri ve Low Grade Fuel kaynağı oluştur.'
+                ],
+                tip: 'Yayı tam germek ok hızını ve hasarını artırır; hareketsiz hedeflere kafadan nişan al.'
+            },
+            {
+                id: 'rust-7',
+                game: 'Rust',
+                category: 'Yapı & Üretim',
+                rarity: 'Başlangıç',
+                iconKey: 'table',
+                title: 'Uyku Tulumu (Sleeping Bag)',
+                description: 'Öldüğünde üssünde veya güvenli noktada yeniden doğmanı sağlayan kritik spawn noktası.',
+                materials: ['30x Kumaş (Cloth)'],
+                steps: [
+                    '30 Kumaş toplayıp üretim menüsünden Sleeping Bag üret.',
+                    'Üssün içinde güvenli bir zemine yerleştir.',
+                    'İstersen isim verip arkadaşınla paylaşabilir veya kendi respawn noktan yapabilirsin.'
+                ],
+                tip: 'Ana üssün dışında yakın bir çalı/kaya arkasına yedek tulum koymak baskın anında kurtarıcı olur.'
+            },
+            {
+                id: 'rust-8',
+                game: 'Rust',
+                category: 'Yapı & Üretim',
+                rarity: 'Başlangıç',
+                iconKey: 'pickaxe',
+                title: 'İnşa Planı (Building Plan) & Çekiç (Hammer)',
+                description: 'Temel, duvar, kapı ve tavan yerleştirme (Building Plan) ile yapıları yükseltme ve döndürme (Hammer) ikilisi.',
+                materials: ['120x Odun (Wood) [Building Plan]', '100x Odun (Wood) [Hammer]'],
+                steps: [
+                    'Building Plan ve Hammer üretip sıcak çubuğa yerleştir.',
+                    'Building Plan ile temel ve duvarları yerleştir.',
+                    'Çekiçle sağ tık menüsünü açarak odun duvarı taşa veya metale yükselt.'
+                ],
+                tip: 'Kapı yönlerini kilitli yüzü dışarı bakacak şekilde kontrol etmeyi unutma.'
+            },
+            {
+                id: 'rust-9',
+                game: 'Rust',
+                category: 'Yapı & Üretim',
+                rarity: 'Orta Seviye',
+                iconKey: 'table',
+                title: 'Büyük Sandık (Large Wood Box)',
+                description: 'Kaynakları, silahları ve malzemeleri düzenli depolamak için yüksek kapasiteli ana üs sandığı.',
+                materials: ['250x Odun (Wood)', '50x Metal Parçası (Metal Fragments)'],
+                steps: [
+                    'Fırında erittiğin metal parçaları ve odunları topla.',
+                    'Large Wood Box tarifini üretip üs içinde yan yana veya raflı düzende yerleştir.',
+                    'Eşyaları kategoriye göre ayırarak üs içi düzeni koru.'
+                ],
+                tip: 'Sandıkları duvar diplerine sıkıştırarak üs içinde hareket alanını geniş tut.'
+            },
+            {
+                id: 'rust-10',
+                game: 'Rust',
+                category: 'Alet & Silah',
+                rarity: 'Orta Seviye',
+                iconKey: 'sword',
+                title: 'Mızrak & Fırlatma Taktikleri',
+                description: 'Erken oyunda yakın mesafe dürtme ve ani fırlatma hasarıyla sürpriz avantaj sağlayan ucuz silah.',
+                materials: ['150x Odun (Wood)'],
+                steps: [
+                    '150 odunla üretim menüsünden Wooden Spear üret.',
+                    'Sol tıkla mesafe koruyarak saldır, sağ tıkla fırlat.',
+                    'Fırlattığın mızrağı çatışma sonrası yerden geri topla.'
+                ],
+                tip: 'Kafaya isabet eden fırlatılmış mızrak erken oyunda çok yüksek hasar çıkarır.'
+            },
+            {
+                id: 'rust-11',
+                game: 'Rust',
+                category: 'Hayatta Kalma',
+                rarity: 'Başlangıç',
+                iconKey: 'torch',
+                title: 'Kamp Ateşi & Et Pişirme',
+                description: 'Çiğ etleri pişirerek zehirlenmeyi önleyen ve açlık/can toparlanmasını sağlayan temel ateş.',
+                materials: ['100x Odun (Wood)'],
+                steps: [
+                    '100 odunla Camp Fire üretip güvenli bir zemine koy.',
+                    'İçine odun ve çiğ et/balık yerleştirip yak.',
+                    'Etler piştikten sonra yanmadan sandığa veya çantana al.'
+                ],
+                tip: 'Çiğ et yemek canını düşürür ve zehirler; mutlaka pişirerek tüket.'
+            },
+            {
+                id: 'rust-12',
+                game: 'Rust',
+                category: 'Yapı & Üretim',
+                rarity: 'Orta Seviye',
+                iconKey: 'gear',
+                title: 'Çalışma Masası Seviye 1 (Workbench Lv.1)',
+                description: 'Temel ateşli silahlar, mermiler, kilitler ve orta seviye ekipmanları üretebilmen için gerekli tezgah.',
+                materials: ['500x Odun (Wood)', '100x Metal Parçası (Metal Fragments)', '50x Hurda (Scrap)'],
+                steps: [
+                    'Odun, metal parçası ve hurda toplayıp Workbench Level 1 üret.',
+                    'Üssün içinde rahat erişebileceğin bir alana yerleştir.',
+                    'Tezgahın etki alanındayken Lv.1 tariflerini üret.'
+                ],
+                tip: 'Tezgahı duvar veya tavan dibine koyarken ileride kırma/yer değiştirme ihtiyacını hesaba kat.'
+            },
+            {
+                id: 'rust-13',
+                game: 'Rust',
+                category: 'Alet & Silah',
+                rarity: 'Orta Seviye',
+                iconKey: 'sword',
+                title: 'Çift Namlulu / Pompalı Savunma',
+                description: 'Dar koridorlarda ve üs savunmasında kısa mesafede yüksek hasar veren yakın çatışma yaklaşımı.',
+                materials: ['Metal Parçaları', 'Bileşenler (Pipe / Spring vb.)', '12 Gauge Mühimmat'],
+                steps: [
+                    'Geri dönüşüm ve sandıklardan gerekli metal ve parçaları topla.',
+                    'Silahı ve mühimmatını hazırlayıp sıcak çubukta hazır tut.',
+                    'Kapı arkası ve dar köşelerde ani çıkışlarla kullan.'
+                ],
+                tip: 'Mermilerini her zaman dolu tut ve yanına yedek mühimmat al.'
+            },
+            {
+                id: 'rust-14',
+                game: 'Rust',
+                category: 'Hayatta Kalma',
+                rarity: 'Orta Seviye',
+                iconKey: 'potion',
+                title: 'Düşük Dereceli Yakıt (Low Grade Fuel)',
+                description: 'Fırın, tıbbi malzeme ve çeşitli ekipmanlar için hayati yakıt kaynağı.',
+                materials: ['Hayvan Yağı (Animal Fat)', 'Kumaş (Cloth)'],
+                steps: [
+                    'Avladığın hayvanlardan Animal Fat ve kenevirden Cloth topla.',
+                    'Üretim menüsünden Low Grade Fuel seçip üret.',
+                    'Fırın ve diğer yakıt gerektiren sistemlerde kullan.'
+                ],
+                tip: 'Kıyı/anıt varillerinden de hazır Low Grade Fuel bulabilirsin.'
+            },
+            {
+                id: 'rust-15',
+                game: 'Rust',
+                category: 'İpuçları',
+                rarity: 'Gelişmiş',
+                iconKey: 'table',
+                title: 'Hava Kilidi (Airlock) Kapı Düzeni',
+                description: 'Kapıyı açtığında dışarıdan içeri doğrudan dalınmasını engelleyen iki kapılı giriş güvenlik düzeni.',
+                materials: ['Ekstra Kapı Çerçevesi & Kapı', 'Kod Kilidi (Code Lock) / Anahtar'],
+                steps: [
+                    'Üs girişine tek kapı yerine iç içe iki kapılı küçük bir giriş odası kur.',
+                    'Dış kapı kapalıyken iç kapıyı açarak içeri girip çık.',
+                    'İki kapının aynı anda açık kalmamasına dikkat et.'
+                ],
+                tip: 'Airlock, solo ve duo üslerde kapı kampçılığına karşı en etkili savunmalardan biridir.'
+            },
+            {
+                id: 'craft-1',
+                game: 'Sons of the Forest',
+                category: 'İpuçları',
+                rarity: 'Başlangıç',
+                iconKey: 'table',
+                title: 'Erken Oyun İlk Gün Öncelik Sırası',
+                description: 'İlk gece bastırmadan önce kaynak, barınak ve savunma dengesini kurmak için hızlı kontrol listesi.',
+                materials: ['Odun & Sopa', 'Taş & İp', 'Yiyecek & Su'],
+                steps: [
+                    'İlk dakikalarda sopa, taş, ip ve kumaş toplayarak temel aletleri hazırla.',
+                    'Güvenli bir alan seçip ateş yak ve temel barınak/çit hattını kurmaya başla.',
+                    'Gece çökmeden önce yiyecek ve sağlık/enerji hazırlığını tamamla.'
+                ],
+                tip: 'Gece karanlığında orman içinde tek başına dolaşmak yerine güvenli alanda kal.'
+            },
+            {
+                id: 'craft-2',
+                game: 'Rust',
+                category: 'İpuçları',
+                rarity: 'Orta Seviye',
+                iconKey: 'gear',
+                title: 'Sülfür & Raid Hazırlık Mantığı',
+                description: 'Sülfür toplama, fırında eritme ve patlayıcı/raid hazırlığını düzenli planlama rehberi.',
+                materials: ['Sülfür Cevheri (Sulfur Ore)', 'Kömür / Odun', 'Metal Parçaları'],
+                steps: [
+                    'Sülfür düğümlerini kazmayla kırıp güvenli şekilde üsse taşı.',
+                    'Fırınlarda düzenli eriterek işlenmiş sülfür stokla.',
+                    'Raid planını ekipçe netleştirip riskleri bölüştür.'
+                ],
+                tip: 'Büyük sülfür taşımalarından sonra hemen üsse dönüp eritmek kayıp riskini azaltır.'
+            },
+            {
+                id: 'craft-3',
+                game: 'Sons of the Forest',
+                category: 'Alet & Silah',
+                rarity: 'Orta Seviye',
+                iconKey: 'bow',
+                title: 'Ok Türleri Arasında Hızlı Geçiş (R Tuşu)',
+                description: 'Duruma göre Taş, Yanan, Zehirli, Şoklu veya Patlayıcı ok arasında hızla geçiş yapma taktiği.',
+                materials: ['Yay (Bow)', 'Farklı Türlerde Ok Stokları'],
+                steps: [
+                    'Çantanda farklı ok türlerinden yeterli miktarda bulundur.',
+                    'Yay elindeyken R tuşuna basarak hedefe uygun oku seç.',
+                    'Tekli hedeflerde zehir/şok, kalabalık veya ağır hedeflerde ateş/patlayıcı tercih et.'
+                ],
+                tip: 'Kıymetli patlayıcı okları sıradan düşmanlarda harcamak yerine zorlu hedeflere sakla.'
+            },
+            {
+                id: 'craft-4',
+                game: 'Sons of the Forest',
+                category: 'Hayatta Kalma',
+                rarity: 'Orta Seviye',
+                iconKey: 'potion',
+                title: 'Bitki & Karışım Yönetimi',
+                description: 'Sağlık ve enerji karışımlarını doğru zamanda tüketerek keşif dayanıklılığını yüksek tutma rehberi.',
+                materials: ['Aloe Vera', 'Civanperçemi / Atkuyruğu / Yakıotu', 'Hindiba / Ok Yaprağı / Şeytan Sopası'],
+                steps: [
+                    'Yol boyunca gördüğün şifalı bitkileri ve meyveleri topla.',
+                    'Envanterde temel ve + karışımları önceden hazırlayıp hazır beklet.',
+                    'Çatışma aralarında can ve enerjini tam seviyeye çek.'
+                ],
+                tip: 'Karışımları son ana bırakmak yerine hasar aldıkça kademeli kullanmak daha güvenlidir.'
+            },
+            {
+                id: 'craft-5',
+                game: 'Rust',
+                category: 'Hayatta Kalma',
+                rarity: 'Başlangıç',
+                iconKey: 'potion',
+                title: 'Radyasyon Koruması & Temiz Su',
+                description: 'Anıt gezerken radyasyon barını kontrol altında tutma ve kirli su/radyasyon etkisinden korunma.',
+                materials: ['Bandaj / Tıbbi Malzeme', 'Temiz Su'],
+                steps: [
+                    'Anıtlara girerken radyasyon seviyene dikkat et ve gereksiz yere yüksek radyasyonda kalma.',
+                    'Radyasyon barı yükseldiğinde güvenli bölgeye çıkıp düşmesini bekle.',
+                    'Çatışma sonrası kanama ve can eksiklerini vakit kaybetmeden kapat.'
+                ],
+                tip: 'Anıt dönüşü ganimeti boşaltmadan yeni bir anıta koşmak riski artırır.'
+            },
+            {
+                id: 'craft-6',
+                game: 'Sons of the Forest',
+                category: 'Yapı & Üretim',
+                rarity: 'Gelişmiş',
+                iconKey: 'gear',
+                title: 'Halat Hattı (Zipline) ile Hızlı Lojistik',
+                description: 'Yüksek noktalar veya malzeme hatları arasında zipline kurarak zaman kazanma taktiği.',
+                materials: ['Kanca (Grappling Hook)', 'İp (Rope)', 'Halat Fırlatıcı'],
+                steps: [
+                    'Başlangıç ve bitiş noktalarını seçerek hattı kur.',
+                    'Yüksekten aşağı inerken veya malzeme taşırken zipline hattını kullan.',
+                    'Üs çevresinde hızlı kaçış/ulaşım açısı bırak.'
+                ],
+                tip: 'Baskın anında yüksek noktaya çıkan hatlar geri çekilme kolaylığı sağlar.'
+            },
+            {
+                id: 'craft-7',
+                game: 'Rust',
+                category: 'Yapı & Üretim',
+                rarity: 'Gelişmiş',
+                iconKey: 'table',
+                title: 'Üs İçi Savunma & Kapı Kilitleri',
+                description: 'Üs kapılarını kilitleyerek ve iç geçişleri katmanlayarak ganimet odalarını koruma rehberi.',
+                materials: ['Metal / Garaj Kapıları', 'Kilitler', 'Yedek Malzeme'],
+                steps: [
+                    'Girişlerden ana depoya giden yolda birden fazla kapı katmanı oluştur.',
+                    'Tüm kapıların kilitli ve erişiminin kontrollü olduğundan emin ol.',
+                    'Üsten çıkarken tüm kapıları kapatıp kilitle.'
+                ],
+                tip: 'Açık bırakılan tek bir kapı tüm üs güvenliğini boşa çıkarabilir.'
+            },
+            {
+                id: 'craft-8',
+                game: 'Sons of the Forest',
+                category: 'İpuçları',
+                rarity: 'Orta Seviye',
+                iconKey: 'axe',
+                title: 'Ko-op (Arkadaşla) Görev Paylaşımı',
+                description: 'İki kişi oynarken kütük/malzeme toplama, keşif ve savunma görevlerini bölüştürme taktiği.',
+                materials: ['Ortak Hedef Listesi', 'Malzeme Kontrol Listesi'],
+                steps: [
+                    'Biriniz inşaat ve savunma/malzeme hazırlığına odaklanırken diğeri keşif/kaynak toplasın.',
+                    'Kritik eşya ve zırh/karışım stoklarını birbirinize aktararak denge kurun.',
+                    'Baskın ve mağara inişlerinde birlikte hareket ederek çapraz ateş/koruma sağlayın.'
+                ],
+                tip: 'İki kişi aynı anda dağınık yerlere gitmek yerine ortak bir üs ve rota üzerinden ilerleyin.'
+            }
+        ];
+
+        function loadJson(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch {
+                return fallback;
+            }
+        }
+
+        function saveJson(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch {}
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeAttr(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        let customGuides = loadJson(STORAGE_KEYS.CUSTOM_GUIDES, []);
+        let favorites = new Set(loadJson(STORAGE_KEYS.FAVORITES, []));
+        let craftedIds = new Set(loadJson(STORAGE_KEYS.CRAFTED, []));
+        let checklistState = loadJson(STORAGE_KEYS.CHECKLIST, {});
+        let gameThemes = loadJson(STORAGE_KEYS.GAME_THEMES, {});
+        let customBrandLogo = loadJson(STORAGE_KEYS.BRAND_LOGO, null);
+        let customGameImages = loadJson(STORAGE_KEYS.GAME_IMAGES, {});
+
+        let state = {
+            game: 'Tümü',
+            category: 'Tümü',
+            rarity: 'Tümü',
+            search: '',
+            onlyFavorites: false,
+            onlyCrafted: false
+        };
+
+        let activeDetailGuideId = null;
+        let pendingCoverGameName = null;
+
+        function normalizeGuide(raw) {
+            const g = raw && typeof raw === 'object' ? raw : {};
+            const materials = Array.isArray(g.materials) && g.materials.length > 0
+                ? g.materials.map(m => String(m))
+                : ['Malzeme bilgisi eklenmemiş'];
+            const steps = Array.isArray(g.steps) && g.steps.length > 0
+                ? g.steps.map(s => String(s))
+                : ['Adım bilgisi eklenmemiş'];
+
+            return {
+                id: String(g.id || ('custom-' + Math.random().toString(36).slice(2, 9))),
+                game: String(g.game || 'Sons of the Forest'),
+                category: String(g.category || 'Alet & Silah'),
+                rarity: RARITY_STYLES[g.rarity] ? g.rarity : 'Başlangıç',
+                iconKey: ITEM_SVGS[g.iconKey] ? g.iconKey : 'axe',
+                title: String(g.title || 'İsimsiz Tarif'),
+                description: String(g.description || 'Açıklama bulunmuyor.'),
+                materials,
+                steps,
+                tip: String(g.tip || 'Dikkatli ve planlı ilerlemek her zaman kazandırır.'),
+                isCustom: Boolean(g.isCustom)
+            };
+        }
+
+        function getAllGuides() {
+            const combined = [...DEFAULT_GUIDES, ...customGuides];
+            const seen = new Set();
+            return combined
+                .map(normalizeGuide)
+                .filter(g => {
+                    if (seen.has(g.id)) return false;
+                    seen.add(g.id);
+                    return true;
+                });
+        }
+
+        function getAllGames() {
+            const set = new Set(['Sons of the Forest', 'Rust']);
+            getAllGuides().forEach(g => {
+                if (g.game && g.game.trim()) set.add(g.game.trim());
+            });
+            return Array.from(set);
+        }
+
+        function getDefaultBrandLogoSvg() {
+            return `<svg viewBox="0 0 100 100" class="w-full h-full" aria-label="Haydarlar FC Logosu">
+                <circle cx="50" cy="50" r="46" fill="#0f172a" stroke="#facc15" stroke-width="4"/>
+                <text x="50" y="56" text-anchor="middle" font-size="22" font-weight="900" fill="#fde047">HW</text>
+            </svg>`;
+        }
+
+        function renderBrandLogo() {
+            const leftFrame = document.getElementById('headerBrandLogoFrame');
+            const inlineFrame = document.getElementById('headerInlineLogoFrame');
+            const activeLogo = customBrandLogo || BRAND_LOGO_URL;
+
+            if (activeLogo) {
+                const imgHtml = `<img src="${escapeAttr(activeLogo)}" alt="Haydarlar FC Logosu" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';"><div style="display:none;" class="w-full h-full">${getDefaultBrandLogoSvg()}</div>`;
+                if (leftFrame) leftFrame.innerHTML = imgHtml;
+                if (inlineFrame) inlineFrame.innerHTML = imgHtml;
+            } else {
+                const svg = getDefaultBrandLogoSvg();
+                if (leftFrame) leftFrame.innerHTML = svg;
+                if (inlineFrame) inlineFrame.innerHTML = svg;
+            }
+        }
+
+        function triggerBrandLogoUpload(e) {
+            if (e) e.stopPropagation();
+            const input = document.getElementById('brandLogoInput');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function handleBrandLogoUpload(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                customBrandLogo = ev.target.result;
+                saveJson(STORAGE_KEYS.BRAND_LOGO, customBrandLogo);
+                renderBrandLogo();
+                showToast('Haydarlar FC logosu güncellendi!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function triggerGameCoverUpload(e, gameName) {
+            if (e) e.stopPropagation();
+            pendingCoverGameName = gameName;
+            const input = document.getElementById('gameCoverInput');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function handleGameCoverUpload(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file || !pendingCoverGameName) return;
+            const gameName = pendingCoverGameName;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                customGameImages[gameName] = ev.target.result;
+                saveJson(STORAGE_KEYS.GAME_IMAGES, customGameImages);
+                renderGameCards();
+                showToast(`${gameName} kapak görseli güncellendi!`);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function getGameArtwork(gameName, themeKey = 'emerald') {
+            if (gameName === 'Tümü') {
+                return {
+                    subtitle: 'Tüm Oyunlar',
+                    badgeBg: 'bg-indigo-500/25 text-indigo-200 border border-indigo-400/30',
+                    borderActive: 'border-indigo-400 shadow-indigo-500/25',
+                    svg: `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><rect width="400" height="160" fill="#1e1b4b"/></svg>`
+                };
+            }
+            if (gameName === 'Sons of the Forest') {
+                return {
+                    subtitle: 'Korku & Hayatta Kalma',
+                    badgeBg: 'bg-rose-500/25 text-rose-200 border border-rose-400/35',
+                    borderActive: 'border-rose-500 shadow-rose-600/30',
+                    svg: `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><rect width="400" height="160" fill="#1a0709"/></svg>`
+                };
+            }
+            if (gameName === 'Rust') {
+                return {
+                    subtitle: 'Vahşi Yaşam & Raid',
+                    badgeBg: 'bg-orange-500/25 text-orange-200 border border-orange-400/30',
+                    borderActive: 'border-orange-400 shadow-orange-500/25',
+                    svg: `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><rect width="400" height="160" fill="#431407"/></svg>`
+                };
+            }
+            const t = CUSTOM_THEMES[themeKey] || CUSTOM_THEMES.emerald;
+            return {
+                subtitle: 'Özel Oyun Rehberi',
+                badgeBg: t.badgeBg,
+                borderActive: t.borderActive,
+                svg: `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><rect width="400" height="160" fill="${t.gradStart}"/></svg>`
+            };
+        }
+
+        function renderCoverMedia(art, gameName) {
+            const uploaded = customGameImages[gameName] || DIRECT_GAME_IMAGE_URLS[gameName];
+            if (uploaded) {
+                return `<img src="${escapeAttr(uploaded)}" alt="${escapeAttr(gameName)} kapak" class="w-full h-full object-cover" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';"><div style="display:none;" class="w-full h-full">${art.svg}</div>`;
+            }
+            return art.svg;
+        }
+
+        function renderGameCards() {
+            const grid = document.getElementById('gameCardsGrid');
+            const allGuides = getAllGuides();
+            const games = ['Tümü', ...getAllGames()];
+
+            grid.innerHTML = games.map(gameName => {
+                const count = gameName === 'Tümü'
+                    ? allGuides.length
+                    : allGuides.filter(g => g.game === gameName).length;
+                const isActive = state.game === gameName;
+                const art = getGameArtwork(gameName, gameThemes[gameName] || 'emerald');
+                const canUploadCover = gameName !== 'Tümü';
+
+                return `
+                    <div
+                        role="button"
+                        tabindex="0"
+                        onclick="selectGame('${escapeAttr(gameName)}')"
+                        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectGame('${escapeAttr(gameName)}');}"
+                        class="group relative h-32 sm:h-36 rounded-2xl overflow-hidden border-2 text-left transition-all duration-200 cursor-pointer ${
+                            isActive
+                                ? `${art.borderActive} shadow-xl scale-[1.01]`
+                                : 'border-gamer-border hover:border-slate-600 opacity-90 hover:opacity-100'
+                        }"
+                    >
+                        <div class="absolute inset-0 w-full h-full transition-transform duration-500 group-hover:scale-105">
+                            ${renderCoverMedia(art, gameName)}
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#080b11] via-[#080b11]/55 to-black/20"></div>
+
+                        <div class="relative z-10 h-full p-3.5 flex flex-col justify-between">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md backdrop-blur-md ${art.badgeBg}">
+                                    ${count} Tarif
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    ${canUploadCover ? `
+                                        <button
+                                            type="button"
+                                            onclick="triggerGameCoverUpload(event, '${escapeAttr(gameName)}')"
+                                            title="${escapeAttr(gameName)} için özel kapak resmi yükle"
+                                            class="w-6 h-6 rounded-full bg-black/55 hover:bg-indigo-600 text-slate-200 hover:text-white flex items-center justify-center text-[10px] backdrop-blur-md border border-white/15 transition"
+                                        >
+                                            <i class="fa-solid fa-camera"></i>
+                                        </button>
+                                    ` : ''}
+                                    ${isActive ? `
+                                        <span class="w-5 h-5 rounded-full bg-white text-slate-950 flex items-center justify-center text-[10px] font-black shadow">
+                                            <i class="fa-solid fa-check"></i>
+                                        </span>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <div>
+                                <p class="text-[10px] font-semibold text-slate-300/85 tracking-wide">${escapeHtml(art.subtitle)}</p>
+                                <h3 class="text-sm sm:text-base font-black text-white leading-tight truncate">${escapeHtml(gameName)}</h3>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            renderGameNameFilterBar();
+            updateAddForGameButtonText();
+        }
+
+        function renderGameNameFilterBar() {
+            const bar = document.getElementById('gameNameFilterBar');
+            if (!bar) return;
+            const games = ['Tümü', ...getAllGames()];
+
+            bar.innerHTML = games.map(gameName => {
+                const active = state.game === gameName;
+                return `
+                    <button
+                        type="button"
+                        onclick="selectGame('${escapeAttr(gameName)}')"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+                            active
+                                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
+                                : 'bg-gamer-card text-slate-300 hover:text-white border border-gamer-border'
+                        }"
+                    >
+                        ${escapeHtml(gameName)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function updateAddForGameButtonText() {
+            const el = document.getElementById('addForGameBtnText');
+            if (!el) return;
+            el.textContent = state.game !== 'Tümü'
+                ? `${state.game} Oyununa Tarif Ekle`
+                : 'Yeni Oyuna / Tarife Ekle';
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('categoryPillsContainer');
+            const categories = ['Tümü', 'Alet & Silah', 'Hayatta Kalma', 'Yapı & Üretim', 'İpuçları'];
+
+            container.innerHTML = categories.map(cat => {
+                const active = state.category === cat;
+                return `
+                    <button
+                        type="button"
+                        onclick="selectCategory('${escapeAttr(cat)}')"
+                        class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+                            active
+                                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
+                                : 'bg-gamer-card text-slate-400 hover:text-white hover:bg-gamer-cardHover border border-gamer-border'
+                        }"
+                    >
+                        ${escapeHtml(cat)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function getFilteredGuides() {
+            const q = state.search.trim().toLowerCase();
+            return getAllGuides().filter(g => {
+                if (state.game !== 'Tümü' && g.game !== state.game) return false;
+                if (state.category !== 'Tümü' && g.category !== state.category) return false;
+                if (state.rarity !== 'Tümü' && g.rarity !== state.rarity) return false;
+                if (state.onlyFavorites && !favorites.has(g.id)) return false;
+                if (state.onlyCrafted && !craftedIds.has(g.id)) return false;
+
+                if (q) {
+                    const hay = [
+                        g.title,
+                        g.game,
+                        g.category,
+                        g.rarity,
+                        g.description,
+                        ...(g.materials || []),
+                        ...(g.steps || []),
+                        g.tip
+                    ].join(' ').toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderGuides() {
+            const grid = document.getElementById('guidesGrid');
+            const emptyState = document.getElementById('emptyState');
+            const countText = document.getElementById('resultCountText');
+            const resetMiniBtn = document.getElementById('resetFiltersMiniBtn');
+
+            const filtered = getFilteredGuides();
+            const allGuides = getAllGuides();
+
+            document.getElementById('favCountBadge').textContent = favorites.size;
+            document.getElementById('craftedProgressBadge').textContent = `${craftedIds.size}/${allGuides.length}`;
+
+            const raritySelect = document.getElementById('rarityFilterSelect');
+            if (raritySelect && raritySelect.value !== state.rarity) {
+                raritySelect.value = state.rarity;
+            }
+
+            const hasFilter = state.game !== 'Tümü' || state.category !== 'Tümü' || state.rarity !== 'Tümü' || state.search.trim() !== '' || state.onlyFavorites || state.onlyCrafted;
+            resetMiniBtn.classList.toggle('hidden', !hasFilter);
+
+            countText.textContent = `${filtered.length} tarif gösteriliyor`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            grid.innerHTML = filtered.map(guide => {
+                const isFav = favorites.has(guide.id);
+                const isCrafted = craftedIds.has(guide.id);
+                const itemObj = ITEM_SVGS[guide.iconKey] || ITEM_SVGS.axe;
+                const rarityClass = RARITY_STYLES[guide.rarity] || RARITY_STYLES['Başlangıç'];
+                const materialsList = Array.isArray(guide.materials) ? guide.materials : [];
+                const previewMaterials = materialsList.slice(0, 3);
+                const remainingCount = materialsList.length - previewMaterials.length;
+
+                return `
+                    <article
+                        onclick="openDetailModal('${escapeAttr(guide.id)}')"
+                        class="group bg-gamer-card hover:bg-gamer-cardHover border ${
+                            isCrafted ? 'border-emerald-500/40' : 'border-gamer-border hover:border-indigo-500/40'
+                        } rounded-2xl p-5 flex flex-col justify-between transition-all duration-200 cursor-pointer shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+                    >
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-3.5">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-12 h-12 rounded-xl bg-[#0c111d] border border-gamer-border p-2 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                                        ${itemObj.svg}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-200 border border-slate-700/80 truncate max-w-[140px]">
+                                                ${escapeHtml(guide.game)}
+                                            </span>
+                                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${rarityClass}">
+                                                ${escapeHtml(guide.rarity)}
+                                            </span>
+                                        </div>
+                                        <h3 class="text-base font-extrabold text-white group-hover:text-indigo-300 transition truncate">
+                                            ${escapeHtml(guide.title)}
+                                        </h3>
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onclick="toggleFavorite(event, '${escapeAttr(guide.id)}')"
+                                    class="p-2 rounded-xl bg-slate-800/70 hover:bg-slate-700/80 border border-slate-700/70 transition shrink-0"
+                                    title="${isFav ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}"
+                                >
+                                    <i class="${isFav ? 'fa-solid text-amber-400' : 'fa-regular text-slate-400'} fa-star text-sm"></i>
+                                </button>
+                            </div>
+
+                            <p class="text-xs sm:text-[13px] text-slate-300/90 line-clamp-2 leading-relaxed mb-4">
+                                ${escapeHtml(guide.description)}
+                            </p>
+
+                            <div class="flex flex-wrap gap-1.5 mb-4">
+                                ${previewMaterials.map(mat => `
+                                    <span class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-[#0b0f18] text-slate-300 border border-gamer-border">
+                                        ${escapeHtml(mat)}
+                                    </span>
+                                `).join('')}
+                                ${remainingCount > 0 ? `
+                                    <span class="text-[11px] font-bold px-2 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
+                                        +${remainingCount}
+                                    </span>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <div class="pt-3.5 border-t border-gamer-border/80 flex items-center justify-between gap-2">
+                            <button
+                                type="button"
+                                onclick="toggleCrafted(event, '${escapeAttr(guide.id)}')"
+                                class="px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 transition border ${
+                                    isCrafted
+                                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                                        : 'bg-[#0b0f18] text-slate-400 hover:text-white border-gamer-border'
+                                }"
+                            >
+                                <i class="fa-solid ${isCrafted ? 'fa-circle-check text-emerald-400' : 'fa-circle'}"></i>
+                                <span>${isCrafted ? 'Üretildi' : 'Üretildi İşaretle'}</span>
+                            </button>
+
+                            <span class="text-xs font-bold text-indigo-400 group-hover:text-indigo-300 flex items-center gap-1">
+                                Rehberi Aç <i class="fa-solid fa-arrow-right text-[11px] group-hover:translate-x-0.5 transition-transform"></i>
+                            </span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function selectGame(gameName) {
+            state.game = gameName;
+            renderGameCards();
+            renderGuides();
+        }
+
+        function selectCategory(cat) {
+            state.category = cat;
+            renderCategories();
+            renderGuides();
+        }
+
+        function selectRarity(rarity) {
+            state.rarity = rarity || 'Tümü';
+            renderGuides();
+        }
+
+        function toggleFavoritesFilter() {
+            state.onlyFavorites = !state.onlyFavorites;
+            const btn = document.getElementById('favFilterBtn');
+            btn.classList.toggle('border-amber-400', state.onlyFavorites);
+            btn.classList.toggle('bg-amber-500/15', state.onlyFavorites);
+            renderGuides();
+        }
+
+        function toggleCraftedFilter() {
+            state.onlyCrafted = !state.onlyCrafted;
+            const btn = document.getElementById('craftedFilterBtn');
+            btn.classList.toggle('border-emerald-400', state.onlyCrafted);
+            btn.classList.toggle('bg-emerald-500/15', state.onlyCrafted);
+            renderGuides();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            input.value = '';
+            state.search = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            renderGuides();
+        }
+
+        function resetAllFilters() {
+            state = {
+                game: 'Tümü',
+                category: 'Tümü',
+                rarity: 'Tümü',
+                search: '',
+                onlyFavorites: false,
+                onlyCrafted: false
+            };
+            const input = document.getElementById('searchInput');
+            if (input) input.value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            document.getElementById('favFilterBtn').classList.remove('border-amber-400', 'bg-amber-500/15');
+            document.getElementById('craftedFilterBtn').classList.remove('border-emerald-400', 'bg-emerald-500/15');
+            renderGameCards();
+            renderCategories();
+            renderGuides();
+        }
+
+        function toggleFavorite(e, id) {
+            if (e) e.stopPropagation();
+            if (favorites.has(id)) {
+                favorites.delete(id);
+                showToast('Favorilerden çıkarıldı.');
+            } else {
+                favorites.add(id);
+                showToast('Favorilere eklendi!');
+            }
+            saveJson(STORAGE_KEYS.FAVORITES, Array.from(favorites));
+            renderGuides();
+            if (activeDetailGuideId === id) syncDetailModalButtons(id);
+        }
+
+        function toggleCrafted(e, id) {
+            if (e) e.stopPropagation();
+            if (craftedIds.has(id)) {
+                craftedIds.delete(id);
+                showToast('Üretildi işareti kaldırıldı.');
+            } else {
+                craftedIds.add(id);
+                showToast('Eşya üretildi olarak işaretlendi!');
+            }
+            saveJson(STORAGE_KEYS.CRAFTED, Array.from(craftedIds));
+            renderGuides();
+            if (activeDetailGuideId === id) syncDetailModalButtons(id);
+        }
+
+        function openDetailModal(id) {
+            const guide = getAllGuides().find(g => g.id === id);
+            if (!guide) return;
+
+            activeDetailGuideId = id;
+            const modal = document.getElementById('detailModal');
+            const art = getGameArtwork(guide.game, gameThemes[guide.game] || 'emerald');
+            const itemObj = ITEM_SVGS[guide.iconKey] || ITEM_SVGS.axe;
+
+            document.getElementById('modalBannerSvg').innerHTML = renderCoverMedia(art, guide.game);
+            document.getElementById('modalItemIconFrame').innerHTML = itemObj.svg;
+            document.getElementById('modalGameBadge').textContent = guide.game;
+            document.getElementById('modalCategoryBadge').textContent = guide.category;
+
+            const rarityBadge = document.getElementById('modalRarityBadge');
+            rarityBadge.textContent = guide.rarity;
+            rarityBadge.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-md ${RARITY_STYLES[guide.rarity] || RARITY_STYLES['Başlangıç']}`;
+
+            document.getElementById('modalTitle').textContent = guide.title;
+            document.getElementById('modalDescription').textContent = guide.description;
+            document.getElementById('modalTip').textContent = guide.tip;
+
+            renderChecklist(guide);
+
+            const stepsList = document.getElementById('modalSteps');
+            stepsList.innerHTML = (guide.steps || []).map((step, idx) => `
+                <li class="flex items-start gap-3 bg-[#0c111d] border border-gamer-border/80 rounded-xl p-3">
+                    <span class="w-6 h-6 rounded-lg bg-indigo-600/25 text-indigo-300 border border-indigo-500/30 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                        ${idx + 1}
+                    </span>
+                    <span class="leading-relaxed">${escapeHtml(step)}</span>
+                </li>
+            `).join('');
+
+            const delWrapper = document.getElementById('modalCustomDeleteWrapper');
+            const delBtn = document.getElementById('modalDeleteBtn');
+            if (guide.isCustom) {
+                delWrapper.classList.remove('hidden');
+                delBtn.onclick = () => deleteCustomGuide(guide.id);
+            } else {
+                delWrapper.classList.add('hidden');
+            }
+
+            syncDetailModalButtons(guide.id);
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function syncDetailModalButtons(id) {
+            const craftBtn = document.getElementById('modalCraftToggleBtn');
+            const favBtn = document.getElementById('modalFavBtn');
+            const isCrafted = craftedIds.has(id);
+            const isFav = favorites.has(id);
+
+            craftBtn.className = `px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition backdrop-blur-md border ${
+                isCrafted
+                    ? 'bg-emerald-500/30 text-emerald-200 border-emerald-400/50'
+                    : 'bg-black/50 text-slate-200 hover:bg-black/70 border-white/15'
+            }`;
+            craftBtn.innerHTML = `<i class="fa-solid ${isCrafted ? 'fa-circle-check text-emerald-300' : 'fa-check'}"></i> <span>${isCrafted ? 'Craft Edildi' : 'Craft Edildi'}</span>`;
+            craftBtn.onclick = (e) => toggleCrafted(e, id);
+
+            favBtn.innerHTML = `<i class="${isFav ? 'fa-solid text-amber-400' : 'fa-regular text-slate-200'} fa-star"></i>`;
+            favBtn.onclick = (e) => toggleFavorite(e, id);
+        }
+
+        function renderChecklist(guide) {
+            const container = document.getElementById('modalMaterialsChecklist');
+            const counter = document.getElementById('modalChecklistCounter');
+            const materials = guide.materials || [];
+            const savedChecks = Array.isArray(checklistState[guide.id]) ? checklistState[guide.id] : [];
+
+            let checkedCount = 0;
+
+            container.innerHTML = materials.map((mat, idx) => {
+                const checked = Boolean(savedChecks[idx]);
+                if (checked) checkedCount++;
+
+                return `
+                    <button
+                        type="button"
+                        onclick="toggleChecklistItem('${escapeAttr(guide.id)}', ${idx}, ${materials.length})"
+                        class="w-full text-left px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2.5 transition ${
+                            checked
+                                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200 line-through opacity-80'
+                                : 'bg-[#121827] border-gamer-border hover:border-indigo-500/40 text-slate-200'
+                        }"
+                    >
+                        <span class="w-4 h-4 rounded flex items-center justify-center border ${
+                            checked ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'border-slate-500'
+                        }">
+                            ${checked ? '<i class="fa-solid fa-check text-[10px] font-black"></i>' : ''}
+                        </span>
+                        <span class="flex-1">${escapeHtml(mat)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            counter.textContent = `${checkedCount} / ${materials.length} toplandı`;
+        }
+
+        function toggleChecklistItem(guideId, idx, total) {
+            const current = Array.isArray(checklistState[guideId])
+                ? [...checklistState[guideId]]
+                : new Array(total).fill(false);
+
+            current[idx] = !current[idx];
+            checklistState[guideId] = current;
+            saveJson(STORAGE_KEYS.CHECKLIST, checklistState);
+
+            const guide = getAllGuides().find(g => g.id === guideId);
+            if (guide) renderChecklist(guide);
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detailModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeDetailGuideId = null;
+        }
+
+        function openAddModal(presetGame = '') {
+            populateGamesDatalist();
+            renderIconPicker();
+            renderThemePicker();
+
+            const gameInput = document.getElementById('newGame');
+            if (presetGame && presetGame !== 'Tümü') {
+                gameInput.value = presetGame;
+            } else if (state.game !== 'Tümü') {
+                gameInput.value = state.game;
+            }
+
+            const modal = document.getElementById('addModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openAddModalForActiveGame() {
+            openAddModal(state.game !== 'Tümü' ? state.game : '');
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('addModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function populateGamesDatalist() {
+            const dl = document.getElementById('gamesDatalist');
+            dl.innerHTML = getAllGames().map(g => `<option value="${escapeAttr(g)}"></option>`).join('');
+        }
+
+        function renderIconPicker() {
+            const grid = document.getElementById('iconPickerGrid');
+            const selected = document.getElementById('newIconKey').value || 'axe';
+
+            grid.innerHTML = Object.entries(ITEM_SVGS).map(([key, obj]) => {
+                const active = key === selected;
+                return `
+                    <button
+                        type="button"
+                        onclick="selectIconKey('${escapeAttr(key)}')"
+                        title="${escapeAttr(obj.label)}"
+                        class="h-11 rounded-xl p-2 border flex items-center justify-center transition ${
+                            active
+                                ? 'bg-indigo-600/25 border-indigo-400 ring-1 ring-indigo-400'
+                                : 'bg-gamer-bg border-gamer-border hover:border-slate-500'
+                        }"
+                    >
+                        ${obj.svg}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectIconKey(key) {
+            document.getElementById('newIconKey').value = key;
+            renderIconPicker();
+        }
+
+        function renderThemePicker() {
+            const grid = document.getElementById('themePickerGrid');
+            const selected = document.getElementById('newThemeKey').value || 'emerald';
+
+            grid.innerHTML = Object.entries(CUSTOM_THEMES).map(([key, t]) => {
+                const active = key === selected;
+                return `
+                    <button
+                        type="button"
+                        onclick="selectThemeKey('${escapeAttr(key)}')"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-2 transition ${
+                            active
+                                ? 'bg-slate-800 text-white border-white/60'
+                                : 'bg-gamer-bg text-slate-300 border-gamer-border hover:border-slate-500'
+                        }"
+                    >
+                        <span class="w-3 h-3 rounded-full" style="background:${t.accent}"></span>
+                        ${escapeHtml(t.label)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectThemeKey(key) {
+            document.getElementById('newThemeKey').value = key;
+            renderThemePicker();
+        }
+
+        function handleAddGuide(e) {
+            e.preventDefault();
+
+            const game = document.getElementById('newGame').value.trim();
+            const category = document.getElementById('newCategory').value;
+            const title = document.getElementById('newTitle').value.trim();
+            const rarity = document.getElementById('newRarity').value;
+            const iconKey = document.getElementById('newIconKey').value || 'axe';
+            const themeKey = document.getElementById('newThemeKey').value || 'emerald';
+            const description = document.getElementById('newDescription').value.trim();
+            const materialsRaw = document.getElementById('newMaterials').value;
+            const stepsRaw = document.getElementById('newSteps').value;
+            const tip = document.getElementById('newTip').value.trim() || 'Dikkatli ve planlı ilerlemek her zaman avantaj sağlar.';
+
+            const materials = materialsRaw.split(',').map(s => s.trim()).filter(Boolean);
+            const steps = stepsRaw.split('\n').map(s => s.trim()).filter(Boolean);
+
+            if (!game || !title || !description || materials.length === 0 || steps.length === 0) {
+                showToast('Lütfen zorunlu alanları doldur.', 'error');
+                return;
+            }
+
+            if (!gameThemes[game]) {
+                gameThemes[game] = themeKey;
+                saveJson(STORAGE_KEYS.GAME_THEMES, gameThemes);
+            }
+
+            const newGuide = {
+                id: 'custom-' + Date.now(),
+                game,
+                category,
+                rarity,
+                iconKey,
+                title,
+                description,
+                materials,
+                steps,
+                tip,
+                isCustom: true
+            };
+
+            customGuides.push(newGuide);
+            saveJson(STORAGE_KEYS.CUSTOM_GUIDES, customGuides);
+
+            document.getElementById('addGuideForm').reset();
+            document.getElementById('newIconKey').value = 'axe';
+            document.getElementById('newThemeKey').value = 'emerald';
+
+            closeAddModal();
+            renderGameCards();
+            renderGuides();
+            showToast(`"${title}" tarifi eklendi!`);
+        }
+
+        function deleteCustomGuide(id) {
+            customGuides = customGuides.filter(g => g.id !== id);
+            favorites.delete(id);
+            craftedIds.delete(id);
+            delete checklistState[id];
+
+            saveJson(STORAGE_KEYS.CUSTOM_GUIDES, customGuides);
+            saveJson(STORAGE_KEYS.FAVORITES, Array.from(favorites));
+            saveJson(STORAGE_KEYS.CRAFTED, Array.from(craftedIds));
+            saveJson(STORAGE_KEYS.CHECKLIST, checklistState);
+
+            closeDetailModal();
+            renderGameCards();
+            renderGuides();
+            showToast('Özel tarif silindi.');
+        }
+
+        function exportBackupJson() {
+            const payload = {
+                brand: 'HaydarlarWİKİ.TR',
+                exportedAt: new Date().toISOString(),
+                customGuides,
+                favorites: Array.from(favorites),
+                craftedIds: Array.from(craftedIds),
+                checklistState,
+                gameThemes,
+                customBrandLogo,
+                customGameImages
+            };
+
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'haydarlarwiki-yedek.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON yedeği indirildi!');
+        }
+
+        function triggerImportBackupJson() {
+            const input = document.getElementById('importJsonInput');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function handleImportBackupJson(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (Array.isArray(data.customGuides)) {
+                        customGuides = data.customGuides.map(normalizeGuide);
+                        saveJson(STORAGE_KEYS.CUSTOM_GUIDES, customGuides);
+                    }
+                    if (Array.isArray(data.favorites)) {
+                        favorites = new Set(data.favorites);
+                        saveJson(STORAGE_KEYS.FAVORITES, Array.from(favorites));
+                    }
+                    if (Array.isArray(data.craftedIds)) {
+                        craftedIds = new Set(data.craftedIds);
+                        saveJson(STORAGE_KEYS.CRAFTED, Array.from(craftedIds));
+                    }
+                    if (data.checklistState && typeof data.checklistState === 'object') {
+                        checklistState = data.checklistState;
+                        saveJson(STORAGE_KEYS.CHECKLIST, checklistState);
+                    }
+                    if (data.gameThemes && typeof data.gameThemes === 'object') {
+                        gameThemes = data.gameThemes;
+                        saveJson(STORAGE_KEYS.GAME_THEMES, gameThemes);
+                    }
+                    if (typeof data.customBrandLogo === 'string') {
+                        customBrandLogo = data.customBrandLogo;
+                        saveJson(STORAGE_KEYS.BRAND_LOGO, customBrandLogo);
+                    }
+                    if (data.customGameImages && typeof data.customGameImages === 'object') {
+                        customGameImages = data.customGameImages;
+                        saveJson(STORAGE_KEYS.GAME_IMAGES, customGameImages);
+                    }
+
+                    renderBrandLogo();
+                    renderGameCards();
+                    renderGuides();
+                    showToast('Yedek veriler başarıyla içe aktarıldı!');
+                } catch {
+                    showToast('Geçersiz JSON dosyası.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        let toastTimer = null;
+        function showToast(message, type = 'success') {
+            const box = document.getElementById('toastMessage');
+            const text = document.getElementById('toastText');
+            const icon = document.getElementById('toastIcon');
+
+            text.textContent = message;
+            if (type === 'error') {
+                icon.className = 'fa-solid fa-circle-exclamation text-rose-400 text-base';
+            } else {
+                icon.className = 'fa-solid fa-circle-check text-emerald-400 text-base';
+            }
+
+            box.classList.remove('translate-y-24', 'opacity-0');
+            box.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+                box.classList.remove('translate-y-0', 'opacity-100');
+            }, 2800);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            state.search = e.target.value;
+            document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.search.trim());
+            renderGuides();
+        });
+
+        document.getElementById('detailModal').addEventListener('click', (e) => {
+            if (e.target.id === 'detailModal') closeDetailModal();
+        });
+
+        document.getElementById('addModal').addEventListener('click', (e) => {
+            if (e.target.id === 'addModal') closeAddModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeDetailModal();
+                closeAddModal();
+            }
+        });
+
+        renderBrandLogo();
+        renderGameCards();
+        renderCategories();
+        renderGuides();
+    </script>
+</body>
+</html>
